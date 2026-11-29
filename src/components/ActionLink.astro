@@ -6,9 +6,10 @@ interface Props {
   compact?: boolean;
   label?: string;
   href?: string;
+  location?: string;
 }
 
-const { kind, compact = false, label: customLabel, href: customHref } = Astro.props;
+const { kind, compact = false, label: customLabel, href: customHref, location } = Astro.props;
 const isCall = kind === 'call';
 const isFacebook = kind === 'facebook';
 const isHome = kind === 'home';
@@ -24,6 +25,7 @@ const ariaLabel = isFacebook ? `${shop.name} Facebook 粉絲專頁` : kind === '
   class:list={['action-link', { primary: isCall, compact }]}
   href={customHref ?? hrefs[kind]}
   data-track={isHome ? undefined : kind}
+  data-location={location}
   target={isExternal ? '_blank' : undefined}
   rel={isExternal ? 'noopener' : undefined}
   aria-label={ariaLabel}

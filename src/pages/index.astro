@@ -3,6 +3,7 @@ import Faq from '../components/Faq.astro';
 import Footer from '../components/Footer.astro';
 import Hero from '../components/Hero.astro';
 import HoursLocation from '../components/HoursLocation.astro';
+import Jobs from '../components/Jobs.astro';
 import Reviews from '../components/Reviews.astro';
 import Services from '../components/Services.astro';
 import StickyActions from '../components/StickyActions.astro';
@@ -16,6 +17,11 @@ import Base from '../layouts/Base.astro';
   description={`${shop.name}是嘉義市西區世賢路三段的修車廠，提供${shop.serviceSummary}。預約請洽 ${shop.phone.display}。`}
   isHome
 >
+  <nav class="jobs-announcement" aria-label="徵才公告">
+    <a class="frame" href="#jobs">
+      {shop.name}徵才中：{shop.jobs.map(({ title }) => title).join('／')} <span aria-hidden="true">→</span>
+    </a>
+  </nav>
   <Hero />
   <main>
     <Services />
@@ -23,7 +29,31 @@ import Base from '../layouts/Base.astro';
     <Reviews />
     <HoursLocation />
     <Faq />
+    <Jobs />
   </main>
   <Footer />
   <StickyActions />
 </Base>
+
+<style>
+  .jobs-announcement {
+    padding-block-start: env(safe-area-inset-top, 0px);
+    background: var(--tint);
+    text-align: center;
+  }
+
+  .jobs-announcement a {
+    display: block;
+    min-block-size: 2rem;
+    padding-block: 0.3125rem;
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1.55;
+    text-underline-offset: 0.18em;
+  }
+
+  .jobs-announcement a:focus-visible {
+    outline-offset: -3px;
+  }
+</style>

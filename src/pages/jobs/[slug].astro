@@ -1,0 +1,61 @@
+---
+import JobDetails from '../../components/JobDetails.astro';
+import { formatJobSalary, shop } from '../../data/shop';
+import Base from '../../layouts/Base.astro';
+
+export function getStaticPaths() {
+  return shop.jobs.map((job) => ({ params: { slug: job.slug }, props: { job } }));
+}
+
+const { job } = Astro.props;
+const { employment, hours, address, contact, phoneDisplay, datePosted, validThrough } = shop.jobDetails;
+const salary = formatJobSalary(job.minSalary);
+const description = `${shop.name}徵${employment.label}${job.title}，${salary}。工時：${hours}。地點：${address}。應徵請洽${contact} ${phoneDisplay}。`;
+---
+
+<Base title={`${job.title}徵才｜${shop.name}`} {description} {job}>
+  <main class="section">
+    <div class="frame">
+      <article class="card">
+        <p class="eyebrow">{shop.name}徵才</p>
+        <h1>{job.title}</h1>
+        <p class="salary">{salary}</p>
+        <JobDetails />
+        <p class="dates">
+          刊登日期：<time datetime={datePosted}>{datePosted}</time>。公告有效至 <time datetime={validThrough}>{validThrough}</time>。
+        </p>
+      </article>
+      <p class="back"><a href="/#jobs">回首頁徵才區</a></p>
+    </div>
+  </main>
+</Base>
+
+<style>
+  h1 {
+    font-size: clamp(1.75rem, 1.4rem + 2vw, 2.75rem);
+    line-height: 1.25;
+  }
+
+  .salary {
+    margin-block-start: 0.5rem;
+    color: var(--accent-text);
+    font-weight: 700;
+  }
+
+  .dates,
+  .back {
+    margin-block-start: 1rem;
+  }
+
+  .dates {
+    color: var(--muted);
+  }
+
+  .back a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--tap-target);
+    color: var(--text);
+    text-underline-offset: 0.18em;
+  }
+</style>

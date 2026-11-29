@@ -1,0 +1,41 @@
+---
+import { formatJobSalary, shop } from '../data/shop';
+import JobDetails from './JobDetails.astro';
+---
+
+<section class="section jobs" id="jobs" aria-labelledby="jobs-heading" tabindex="-1">
+  <div class="frame">
+    <div class="section-header">
+      <h2 id="jobs-heading">徵才</h2>
+    </div>
+    <ul class="card-grid" role="list">
+      {shop.jobs.map(({ slug, title, minSalary }) => (
+        <li>
+          <article class="card">
+            <h3><a href={`/jobs/${slug}/`}>{title}</a></h3>
+            <p>{formatJobSalary(minSalary)}</p>
+          </article>
+        </li>
+      ))}
+    </ul>
+    <JobDetails />
+  </div>
+</section>
+
+<style>
+  .jobs {
+    background: var(--tint);
+  }
+
+  h3 a {
+    display: inline-block;
+    min-block-size: 24px;
+    color: var(--text);
+    text-underline-offset: 0.18em;
+  }
+
+  p {
+    color: var(--accent-text);
+    font-weight: 700;
+  }
+</style>

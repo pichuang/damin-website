@@ -1,0 +1,35 @@
+---
+import { shop } from '../data/shop';
+import ActionLink from './ActionLink.astro';
+
+const { employment, hours, address, contact, phoneDisplay } = shop.jobDetails;
+---
+
+<dl>
+  <dt>性質</dt>
+  <dd>{employment.label}</dd>
+  <dt>工時</dt>
+  <dd>{hours}</dd>
+  <dt>地點</dt>
+  <dd>{address}</dd>
+  <dt>聯絡</dt>
+  <dd>{contact} {phoneDisplay}</dd>
+</dl>
+<ActionLink kind="call" label="撥打電話應徵" location="jobs" />
+
+<style>
+  dl {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.2rem 0.75rem;
+    margin-block: 1rem 0.85rem;
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    margin: 0;
+  }
+</style>

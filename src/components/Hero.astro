@@ -46,10 +46,9 @@ import HeroMedia from './HeroMedia.astro';
 <style>
   .hero {
     --hero-spacing: clamp(2.5rem, 7vw, 6rem);
-    --hero-top-inset: env(safe-area-inset-top, 0px);
 
     position: relative;
-    padding-block: calc(var(--hero-spacing) + var(--hero-top-inset)) var(--hero-spacing);
+    padding-block: var(--hero-spacing);
   }
 
   .hero-backdrop,
@@ -168,10 +167,6 @@ import HeroMedia from './HeroMedia.astro';
   }
 
   @media (max-width: 32rem) {
-    .hero-backdrop {
-      inset-block-start: var(--hero-top-inset);
-    }
-
     .hero-backdrop :global(picture) {
       inset: 0;
     }

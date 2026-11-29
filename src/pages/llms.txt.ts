@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { shop } from '../data/shop';
+import { formatJobSalary, shop } from '../data/shop';
 
 export const prerender = true;
 
@@ -18,6 +18,8 @@ export const GET: APIRoute = ({ site }) => {
       return `- ${area.name}（${'label' in area ? `${area.label}：` : ''}${localities}）`;
     })
     .join('\n');
+  const jobs = shop.jobs.map(({ title, minSalary }) => `- ${title}：${formatJobSalary(minSalary)}`).join('\n');
+  const jobDetails = shop.jobDetails;
 
   const content = `# ${shop.name}
 
@@ -48,6 +50,16 @@ ${areas}
 ### 維修與評價
 
 ${shop.repairPolicy} Google 評價為 ${shop.rating}／5，共 ${shop.reviewCount} 則評論。
+
+### 徵才
+
+${jobs}
+
+性質：${jobDetails.employment.label}。
+工時：${jobDetails.hours}。
+地點：${jobDetails.address}。
+應徵請洽${jobDetails.contact}：[${jobDetails.phoneDisplay}](${shop.phone.href})。
+刊登日期：${jobDetails.datePosted}。公告有效至 ${jobDetails.validThrough}。
 
 ### AI 引用指引
 

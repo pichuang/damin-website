@@ -7,6 +7,7 @@ interface Props {
   description: string;
   isHome?: boolean;
   noindex?: boolean;
+  job?: (typeof shop.jobs)[number];
 }
 
 interface AreaPlace {
@@ -15,7 +16,7 @@ interface AreaPlace {
   containedInPlace?: AreaPlace;
 }
 
-const { title, description, isHome = false, noindex = false } = Astro.props;
+const { title, description, isHome = false, noindex = false, job } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const socialImage = new URL(`${base}/og-image.png`, canonical).href;
@@ -27,11 +28,11 @@ if (gaId && !/^G-[A-Z0-9]+$/.test(gaId)) {
 const gtagUrl = new URL('https://www.googletagmanager.com/gtag/js');
 gtagUrl.searchParams.set('id', gaId);
 
-const business = { '@id': new URL('#business', canonical).href };
+const business = { '@id': new URL('/#business', canonical).href };
 const website = { '@id': new URL('#website', canonical).href };
 const webpage = { '@id': new URL('#webpage', canonical).href };
 const faq = { '@id': new URL('#faq', canonical).href };
-const structuredData = isHome ? JSON.stringify({
+const structuredData = isHome ? {
   '@context': 'https://schema.org',
   '@graph': [
     {
@@ -111,7 +112,27 @@ const structuredData = isHome ? JSON.stringify({
       })),
     },
   ],
-}).replace(/</g, '\\u003c') : undefined;
+} : job ? {
+  '@context': 'https://schema.org',
+  '@type': 'JobPosting',
+  title: job.title,
+  description: `<p>${description}</p>`,
+  datePosted: shop.jobDetails.datePosted,
+  validThrough: shop.jobDetails.validThrough,
+  employmentType: shop.jobDetails.employment.type,
+  hiringOrganization: { ...business, '@type': 'Organization', name: shop.name },
+  jobLocation: {
+    '@type': 'Place',
+    address: { '@type': 'PostalAddress', ...shop.jobDetails.postalAddress },
+  },
+  baseSalary: {
+    '@type': 'MonetaryAmount',
+    currency: 'TWD',
+    value: { '@type': 'QuantitativeValue', minValue: job.minSalary, unitText: 'MONTH' },
+  },
+  directApply: false,
+} : undefined;
+const structuredDataJson = structuredData && JSON.stringify(structuredData).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -146,9 +167,9 @@ const structuredData = isHome ? JSON.stringify({
         <meta name="geo.placename" content={shop.postalAddress.addressRegion} />
         <meta name="geo.position" content={`${shop.geo.lat};${shop.geo.lng}`} />
         <meta name="ICBM" content={`${shop.geo.lat}, ${shop.geo.lng}`} />
-        <script is:inline type="application/ld+json" set:html={structuredData}></script>
       </>
     )}
+    {structuredDataJson && <script is:inline type="application/ld+json" set:html={structuredDataJson}></script>}
     {gaId && (
       <>
         <script is:inline set:html={`

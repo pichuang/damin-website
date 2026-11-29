@@ -1,17 +1,24 @@
+const streetAddress = '世賢路三段246號';
 const postalAddress = {
   postalCode: '600',
   addressRegion: '嘉義市',
   addressLocality: '西區',
-  streetAddress: '光路里世賢路三段246號',
+  streetAddress: `光路里${streetAddress}`,
   addressCountry: 'TW',
 } as const;
-const { postalCode, addressRegion, addressLocality, streetAddress } = postalAddress;
+const { postalCode, addressRegion, addressLocality, addressCountry } = postalAddress;
 const internationalPhone = '+886-5-236-1983';
+const [, phoneAreaCode, ...localPhoneNumber] = internationalPhone.split('-');
+const salaryFormat = new Intl.NumberFormat('zh-TW');
 const mapSearchName = '大銘汽車修護廠';
 const saturdayNote = '週六不定期休假，請見 Facebook 公告或先來電確認';
 const repairPolicy = '會先檢查車況，說明維修項目和費用，等你同意再施工。不亂換零件。';
 const foundedDate = '1989-06';
 const [foundedYear, foundedMonth] = foundedDate.split('-');
+
+export function formatJobSalary(minSalary: number) {
+  return `月薪 ${salaryFormat.format(minSalary)} 元起`;
+}
 
 export const shop = {
   name: '大銘汽車',
@@ -22,15 +29,15 @@ export const shop = {
   tagline: '嘉義在地汽車保養維修・收費透明・老闆內行',
   signage: '米其林輪胎服務中心・嘉義在地汽車維修',
   serviceSummary: '汽車冷氣、電機與底盤維修，以及機油保養與米其林輪胎服務',
-  address: `${postalCode}${addressRegion}${addressLocality}${streetAddress}`,
+  address: `${postalCode}${addressRegion}${addressLocality}${postalAddress.streetAddress}`,
   postalAddress,
   plusCode: 'FC6M+6G',
   phone: {
-    display: '05-236-1983',
+    display: `0${phoneAreaCode}-${localPhoneNumber.join('-')}`,
     international: internationalPhone,
     href: `tel:${internationalPhone.replaceAll('-', '')}`,
   },
-  mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${mapSearchName} 嘉義市世賢路三段246號`)}`,
+  mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${mapSearchName} ${addressRegion}${streetAddress}`)}`,
   facebookUrl: 'https://www.facebook.com/damincar',
   geo: { lat: 23.4605581, lng: 120.4338258 },
   hours: {
@@ -43,6 +50,20 @@ export const shop = {
       { days: '週日', dayOfWeek: ['Sunday'], times: null },
     ],
     note: saturdayNote,
+  },
+  jobs: [
+    { slug: 'assistant-technician', title: '半技師', minSalary: 39000 },
+    { slug: 'technician', title: '技師', minSalary: 45000 },
+  ],
+  jobDetails: {
+    employment: { type: 'FULL_TIME', label: '全職' },
+    datePosted: '2026-11-29',
+    validThrough: '2027-02-28',
+    hours: '08:30–18:00（午休一小時），隔週休',
+    address: `${addressRegion}${addressLocality}${streetAddress}`,
+    postalAddress: { streetAddress, addressLocality: addressRegion, addressRegion, addressCountry },
+    contact: '黃老闆',
+    phoneDisplay: `0${phoneAreaCode}-${localPhoneNumber.join('')}`,
   },
   serviceArea: [
     { name: '嘉義市', type: 'City', localities: ['東區', '西區'] },
