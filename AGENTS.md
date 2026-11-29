@@ -68,7 +68,7 @@ public/robots.txt           允許搜尋引擎與 AI bot，指向 sitemap
 - **手機優先**：375px 與 360px 寬度都要檢查。首屏要看得到店名、招牌照片、兩顆 CTA；CTA 單行、觸控目標 ≥ 48px。
 - **底部行動列**（撥打電話／導航）不可被遮住，頁尾要留出空間（含 `env(safe-area-inset-bottom)`）。
 - **效能**：維持零或極少 JS；不嵌 Google 地圖 iframe（用連結）；不用外部字型；圖片走 `astro:assets`。Lighthouse 手機版四項目標 ≥ 95、CLS ≈ 0。
-- **無障礙**：文字對比 WCAG AA、`prefers-reduced-motion` 時停用所有動畫（含插畫待機動畫）。
+- **無障礙**：文字對比 WCAG AA。`prefers-reduced-motion: reduce`（iOS「減少動態效果」、Android「移除動畫」）時：插畫只保留幅度 3px、24 秒一圈的極慢漂移，並停用感應器視差（使用者 2026-11-29 決定的折衷做法）。
 - **追蹤**：所有撥號／導航／Facebook 連結都要有 `data-track`（call／map／facebook）與位置屬性，GA4 事件名 `click_call`、`click_map`、`click_facebook`。
 - **結構化資料**：JSON-LD 必須是合法 JSON；FAQPage 內容要和頁面上可見 FAQ 完全一致。
 - 遵循 Chrome Modern Web Guidance（已安裝為 Claude Code／Copilot CLI plugin：`modern-web-guidance@googlechrome`）。

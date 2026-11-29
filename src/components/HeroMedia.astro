@@ -226,34 +226,44 @@
     block-size: 100%;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .garage { --depth: 0.25; }
-    .car { --depth: 0.6; }
-    .lights { --depth: 1; }
+  .garage { --depth: 0.25; }
+  .car { --depth: 0.6; }
+  .lights { --depth: 1; }
 
+  .layer {
+    --drift: 14px;
+    /* 待機漂移一載入就開始，不需要任何觸碰或授權。 */
+    animation: hero-drift 7s linear infinite;
+    /* 感應器／滑鼠位移疊加在待機漂移上，兩者同時作用，不互相暫停。 */
+    animation-composition: add;
+    transform: translate3d(
+      calc(var(--tilt-x, 0px) * var(--depth)),
+      calc(var(--tilt-y, 0px) * var(--depth)),
+      0
+    );
+  }
+
+  /* 只有離開畫面或分頁隱藏時暫停（省電）。 */
+  .media[data-paused] .layer {
+    animation-play-state: paused;
+  }
+
+  /* 使用者開啟「減少動態效果」（iOS）或「移除動畫」（Android）時：
+     保留幅度很小、速度很慢的漂移；感應器視差由 JS 停用。 */
+  @media (prefers-reduced-motion: reduce) {
     .layer {
-      animation: hero-drift 7s linear infinite;
-      /* Keep the paused idle pose as the base for the smoothed sensor offset. */
-      animation-composition: add;
-      transform: translate3d(
-        calc(var(--tilt-x, 0px) * var(--depth)),
-        calc(var(--tilt-y, 0px) * var(--depth)),
-        0
-      );
+      --drift: 3px;
+      animation-duration: 24s;
     }
+  }
 
-    .media:is([data-paused], [data-tilting]) .layer {
-      animation-play-state: paused;
+  @keyframes hero-drift {
+    /* Counter-rotation and inverse scaling leave only an elliptical translation. */
+    from {
+      transform: scaleY(0.625) rotate(0turn) translateX(calc(var(--drift) * var(--depth))) rotate(0turn) scaleY(1.6);
     }
-
-    @keyframes hero-drift {
-      /* Counter-rotation and inverse scaling leave only an elliptical translation. */
-      from {
-        transform: scaleY(0.625) rotate(0turn) translateX(calc(14px * var(--depth))) rotate(0turn) scaleY(1.6);
-      }
-      to {
-        transform: scaleY(0.625) rotate(1turn) translateX(calc(14px * var(--depth))) rotate(-1turn) scaleY(1.6);
-      }
+    to {
+      transform: scaleY(0.625) rotate(1turn) translateX(calc(var(--drift) * var(--depth))) rotate(-1turn) scaleY(1.6);
     }
   }
 </style>
