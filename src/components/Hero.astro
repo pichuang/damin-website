@@ -88,16 +88,9 @@ import HeroMedia from './HeroMedia.astro';
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-backdrop :global(picture) {
-      position: absolute;
-      inset: -6px;
-      transform: translate3d(
-        calc(var(--tilt-x, 0px) * 0.4),
-        calc(var(--tilt-y, 0px) * 0.4),
-        0
-      );
-    }
+  .hero-backdrop :global(picture) {
+    position: absolute;
+    inset: -6px;
   }
 
   @media (forced-colors: active) {

@@ -26,24 +26,26 @@
   const media = document.querySelector<HTMLElement>('[data-hero-tilt]');
   const hero = media && media.closest('header');
   if (media && hero && 'IntersectionObserver' in window) {
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    if (!reduced.matches) enableTilt(media, hero, reduced);
+    enableMotion(media, hero);
   }
 
-  function enableTilt(media: HTMLElement, hero: HTMLElement, reduced: MediaQueryList) {
+  function enableMotion(media: HTMLElement, hero: HTMLElement) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const usePointer = matchMedia('(pointer: fine)').matches;
     const orientation: OrientationWithPermission | undefined =
       usePointer || !window.isSecureContext ? undefined : window.DeviceOrientationEvent;
-    if (!usePointer && !orientation) return;
 
     const request = orientation && typeof orientation.requestPermission === 'function'
       ? orientation.requestPermission.bind(orientation)
       : undefined;
+    const idleDelay = 3000;
     let allowed = !request;
-    let permissionRequested = false;
     let inView = false;
     let active = false;
     let frame: number | null = null;
+    let idleTimer: number | undefined;
+    let lastInput = 0;
+    let tilting = false;
     let dirty = false;
     let sampleX = 0, sampleY = 0;
     let restX = 0, restY = 0, restAngle: number | undefined;
@@ -57,6 +59,7 @@
     function sample(nextX: number, nextY: number) {
       sampleX = nextX;
       sampleY = nextY;
+      lastInput = performance.now();
       dirty = true;
       queue();
     }
@@ -65,14 +68,23 @@
       if (event.pointerType === 'mouse') sample(event.clientX, event.clientY);
     }
 
-    function center() {
-      dirty = false;
-      targetX = targetY = 0;
-      queue();
+    function angleDelta(delta: number) {
+      return (delta + 540) % 360 - 180;
     }
 
     function onOrientation({ beta, gamma }: DeviceOrientationEvent) {
-      if (beta !== null && gamma !== null) sample(gamma, beta);
+      if (beta === null || gamma === null) return;
+      const angle = screen.orientation ? screen.orientation.angle : window.orientation || 0;
+      // Recenter on the resting pose, including when the screen rotates.
+      if (angle !== restAngle) {
+        restAngle = angle;
+        restX = sampleX = gamma;
+        restY = sampleY = beta;
+        dirty = false;
+        return;
+      }
+      // Sensors can keep firing while still; don't let noise hold the idle loop paused.
+      if (Math.hypot(gamma - sampleX, angleDelta(beta - sampleY)) >= 0.6) sample(gamma, beta);
     }
 
     function aim() {
@@ -80,87 +92,98 @@
       let dy: number;
       if (usePointer) {
         const { left, top, width, height } = hero.getBoundingClientRect();
-        if (!width || !height) return;
+        if (!width || !height) return false;
         dx = (sampleX - left) / width * 2 - 1;
         dy = (sampleY - top) / height * 2 - 1;
       } else {
-        const angle = screen.orientation ? screen.orientation.angle : window.orientation || 0;
-        // Recenter on the resting pose, including when the screen rotates.
-        if (angle !== restAngle) {
-          restAngle = angle;
-          restX = sampleX;
-          restY = sampleY;
-        }
         dx = (sampleX - restX) / 22;
-        dy = ((sampleY - restY + 540) % 360 - 180) / 22;
-        if (angle === 90) [dx, dy] = [dy, -dx];
-        if (angle === 270 || angle === -90) [dx, dy] = [-dy, dx];
-        if (Math.abs(angle) === 180) [dx, dy] = [-dx, -dy];
+        dy = angleDelta(sampleY - restY) / 22;
+        if (restAngle === 90) [dx, dy] = [dy, -dx];
+        if (restAngle === 270 || restAngle === -90) [dx, dy] = [-dy, dx];
+        if (restAngle === 180 || restAngle === -180) [dx, dy] = [-dx, -dy];
       }
       const gain = (usePointer ? 8 : 12) / Math.max(1, Math.hypot(dx, dy));
       targetX = dx * gain;
       targetY = dy * gain;
+      return true;
+    }
+
+    function releaseTilt() {
+      const remaining = lastInput + idleDelay - performance.now();
+      if (remaining > 0) {
+        idleTimer = window.setTimeout(releaseTilt, remaining);
+        return;
+      }
+      idleTimer = undefined;
+      restX = sampleX;
+      restY = sampleY;
+      targetX = targetY = 0;
+      queue();
     }
 
     function render() {
       frame = null;
-      if (dirty) {
-        dirty = false;
-        aim();
-      }
+      const hasInput = dirty && aim();
+      dirty = false;
       const dx = targetX - x;
       const dy = targetY - y;
       const moving = Math.abs(dx) + Math.abs(dy) > 0.06;
       if (dx || dy || (!viewBoxScale && (x || y))) {
         x = moving ? x + dx * 0.18 : targetX;
         y = moving ? y + dy * 0.18 : targetY;
-        // Share screen pixels with the photo; scale them only for the SVG viewBox.
-        if (!viewBoxScale) {
-          viewBoxScale = 640 / Math.max(1, media.clientWidth);
-          media.style.setProperty('--tilt-svg-scale', String(viewBoxScale));
-        }
-        hero.style.setProperty('--tilt-x', `${x.toFixed(2)}px`);
-        hero.style.setProperty('--tilt-y', `${y.toFixed(2)}px`);
+        if (!viewBoxScale) viewBoxScale = 640 / Math.max(1, media.clientWidth);
+        media.style.setProperty('--tilt-x', `${(x * viewBoxScale).toFixed(2)}px`);
+        media.style.setProperty('--tilt-y', `${(y * viewBoxScale).toFixed(2)}px`);
       }
-      if (moving) queue();
+      if (hasInput && idleTimer === undefined) {
+        idleTimer = window.setTimeout(releaseTilt, idleDelay);
+        tilting = true;
+        media.setAttribute('data-tilting', '');
+      }
+      if (moving) {
+        queue();
+      } else if (tilting && idleTimer === undefined) {
+        tilting = false;
+        media.removeAttribute('data-tilting');
+      }
     }
 
     function resize() {
       viewBoxScale = 0;
-      queue();
+      if (tilting) queue();
     }
 
     function sync() {
-      const shouldRun = allowed && inView && document.visibilityState === 'visible' && !reduced.matches;
+      const paused = !inView || document.hidden;
+      media.toggleAttribute('data-paused', paused);
+      const shouldRun = !paused && !reduced.matches && allowed && (usePointer || Boolean(orientation));
       if (active === shouldRun) return;
       active = shouldRun;
       if (active) {
         if (usePointer) {
           hero.addEventListener('pointermove', onPointer, { passive: true });
-          hero.addEventListener('pointerleave', center, { passive: true });
         } else {
           window.addEventListener('deviceorientation', onOrientation, { passive: true });
         }
         window.addEventListener('resize', resize, { passive: true });
+        if (tilting) queue();
       } else {
         hero.removeEventListener('pointermove', onPointer);
-        hero.removeEventListener('pointerleave', center);
         window.removeEventListener('deviceorientation', onOrientation);
         window.removeEventListener('resize', resize);
         if (frame !== null) cancelAnimationFrame(frame);
+        window.clearTimeout(idleTimer);
+        idleTimer = undefined;
         frame = null;
         dirty = false;
         restAngle = undefined;
-        x = y = targetX = targetY = viewBoxScale = 0;
-        hero.style.removeProperty('--tilt-x');
-        hero.style.removeProperty('--tilt-y');
-        media.style.removeProperty('--tilt-svg-scale');
+        targetX = targetY = viewBoxScale = 0;
       }
     }
 
     async function askPermission() {
-      if (!request || permissionRequested || reduced.matches) return;
-      permissionRequested = true;
+      if (!request || reduced.matches) return;
+      media.removeEventListener('click', askPermission);
       try {
         allowed = await request() === 'granted';
       } catch (error) {
@@ -174,21 +197,13 @@
       sync();
     });
     observer.observe(media);
-    document.addEventListener('visibilitychange', sync);
+    document.addEventListener('visibilitychange', sync, { passive: true });
     if (request) {
-      media.addEventListener('click', askPermission, { once: true, passive: true });
+      media.addEventListener('click', askPermission, { passive: true });
     }
-
-    function stop() {
-      observer.disconnect();
-      inView = false;
-      document.removeEventListener('visibilitychange', sync);
-      media.removeEventListener('click', askPermission);
-      sync();
-      if (!reduced.removeEventListener) reduced.removeListener(stop);
-    }
-    if (reduced.addEventListener) reduced.addEventListener('change', stop, { once: true });
-    else reduced.addListener(stop);
+    if (reduced.addEventListener) reduced.addEventListener('change', sync, { passive: true });
+    else reduced.addListener(sync);
+    sync();
   }
 </script>
 
@@ -217,11 +232,28 @@
     .lights { --depth: 1; }
 
     .layer {
+      animation: hero-drift 7s linear infinite;
+      /* Keep the paused idle pose as the base for the smoothed sensor offset. */
+      animation-composition: add;
       transform: translate3d(
-        calc(var(--tilt-x, 0px) * var(--tilt-svg-scale, 1) * var(--depth)),
-        calc(var(--tilt-y, 0px) * var(--tilt-svg-scale, 1) * var(--depth)),
+        calc(var(--tilt-x, 0px) * var(--depth)),
+        calc(var(--tilt-y, 0px) * var(--depth)),
         0
       );
+    }
+
+    .media:is([data-paused], [data-tilting]) .layer {
+      animation-play-state: paused;
+    }
+
+    @keyframes hero-drift {
+      /* Counter-rotation and inverse scaling leave only an elliptical translation. */
+      from {
+        transform: scaleY(0.625) rotate(0turn) translateX(calc(14px * var(--depth))) rotate(0turn) scaleY(1.6);
+      }
+      to {
+        transform: scaleY(0.625) rotate(1turn) translateX(calc(14px * var(--depth))) rotate(-1turn) scaleY(1.6);
+      }
     }
   }
 </style>
