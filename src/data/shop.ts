@@ -3,7 +3,7 @@ const postalAddress = {
   postalCode: '600',
   addressRegion: '嘉義市',
   addressLocality: '西區',
-  streetAddress: `光路里${streetAddress}`,
+  streetAddress: `紅瓦里${streetAddress}`,
   addressCountry: 'TW',
 } as const;
 const { postalCode, addressRegion, addressLocality, addressCountry } = postalAddress;
