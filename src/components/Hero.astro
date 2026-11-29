@@ -1,17 +1,25 @@
 ---
-import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+import storefront from '../assets/storefront.webp';
 import { shop } from '../data/shop';
 import ActionLink from './ActionLink.astro';
 import HeroMedia from './HeroMedia.astro';
-
-interface Props {
-  photo?: { src: ImageMetadata; alt: string };
-}
-
-const { photo } = Astro.props;
 ---
 
 <header class="hero on-navy" data-location="hero">
+  <div class="hero-backdrop">
+    <Picture
+      src={storefront}
+      alt=""
+      formats={['avif', 'webp']}
+      fallbackFormat="jpg"
+      widths={[480, 768, 1200, 1522]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+    />
+  </div>
   <div class="frame hero-frame">
     <div class="hero-grid">
       <div>
@@ -29,7 +37,7 @@ const { photo } = Astro.props;
         </div>
       </div>
       <div class="hero-media">
-        <HeroMedia photo={photo} />
+        <HeroMedia />
       </div>
     </div>
   </div>
@@ -39,10 +47,66 @@ const { photo } = Astro.props;
   .hero {
     --hero-spacing: clamp(2.5rem, 7vw, 6rem);
 
+    position: relative;
     padding-block: calc(var(--hero-spacing) + env(safe-area-inset-top, 0px)) var(--hero-spacing);
   }
 
+  .hero-backdrop,
+  .hero-backdrop :global(img),
+  .hero-backdrop::after {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hero-backdrop {
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .hero-backdrop :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 54% 20%;
+  }
+
+  .hero-backdrop::after {
+    content: "";
+    background:
+      linear-gradient(180deg, rgb(16 34 53 / 0.88) 13%, transparent 30% 65%, rgb(16 34 53 / 0.65)),
+      linear-gradient(90deg, rgb(16 34 53 / 0.92), rgb(16 34 53 / 0.83) 60%, rgb(16 34 53 / 0.3) 87%);
+  }
+
+  @media (min-width: 56rem) {
+    .hero-backdrop::after {
+      background: linear-gradient(90deg,
+        rgb(16 34 53 / 0.96),
+        rgb(16 34 53 / 0.82) 52%,
+        rgb(16 34 53 / 0.46) 76%,
+        rgb(16 34 53 / 0.6));
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-backdrop :global(picture) {
+      position: absolute;
+      inset: -6px;
+      transform: translate3d(
+        calc(var(--tilt-x, 0px) * 0.4),
+        calc(var(--tilt-y, 0px) * 0.4),
+        0
+      );
+    }
+  }
+
+  @media (forced-colors: active) {
+    .hero-backdrop {
+      display: none;
+    }
+  }
+
   .hero-frame {
+    position: relative;
     container: hero / inline-size;
   }
 
@@ -98,5 +162,24 @@ const { photo } = Astro.props;
     max-inline-size: 15rem;
     padding-inline: 0.65rem;
     white-space: nowrap;
+  }
+
+  @media (max-width: 32rem) {
+    .tagline {
+      max-inline-size: min(14rem, 68%);
+    }
+
+    .rating {
+      inline-size: fit-content;
+      padding: 0.125rem 0.5rem;
+      border-radius: 0.5rem;
+      background: rgb(16 34 53 / 0.8);
+    }
+
+    .hero-actions > :global(a) {
+      flex-grow: 0;
+      padding-inline: 0.5rem;
+      font-size: 0.875rem;
+    }
   }
 </style>
