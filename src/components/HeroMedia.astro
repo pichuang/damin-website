@@ -7,9 +7,10 @@ interface Props {
 }
 
 const { photo } = Astro.props;
+const tiltLabel = '輕觸圖片，搖晃手機看看';
 ---
 
-<div class="media">
+<div class="media" data-hero-tilt={photo ? undefined : ''}>
   {photo ? (
     <Picture
       src={photo.src}
@@ -22,23 +23,202 @@ const { photo } = Astro.props;
       fetchpriority="high"
     />
   ) : (
-    <svg viewBox="0 0 640 384" aria-hidden="true">
-      <g fill="none" stroke="var(--illustration-line)" stroke-width="2">
-        <path d="M92 310V98l52-40h352l52 40v212M62 310h516M145 58v252m350-252v252M145 98h350M145 116h350" />
-        <path d="m120 310-41 39m108-39-21 39m287-39 21 39m46-39 41 39M38 350h564" />
-        <path d="M162 156h45m226 0h45m-316 18h25m266 0h25" />
-      </g>
-      <path d="M262 86h116" stroke="var(--accent-text)" stroke-width="5" stroke-linecap="round" />
-      <g fill="var(--navy)" stroke="var(--illustration-ink)" stroke-width="4" stroke-linejoin="round">
-        <path d="m214 217 22-53a18 18 0 0 1 17-11h134a18 18 0 0 1 17 11l22 53" />
-        <path d="M220 280v16a7 7 0 0 1-7 7h-17a7 7 0 0 1-7-7v-27m231 11v16a7 7 0 0 0 7 7h17a7 7 0 0 0 7-7v-27" />
-        <path d="M218 210h204l25 23a18 18 0 0 1 6 13v23a13 13 0 0 1-13 13H200a13 13 0 0 1-13-13v-23a18 18 0 0 1 6-13z" />
-        <path d="M271 238h98l-10 21h-78zM250 174h140l11 25H239z" />
-      </g>
-      <path d="m209 239 34 8m188-8-34 8M178 212h19m246 0h19" fill="none" stroke="var(--accent-text)" stroke-width="5" stroke-linecap="round" />
-    </svg>
+    <>
+      <svg viewBox="0 0 640 384" width="640" height="384" aria-hidden="true">
+        <g class="layer garage" fill="none" stroke="var(--illustration-line)" stroke-width="2">
+          <path d="M92 310V98l52-40h352l52 40v212M62 310h516M145 58v252m350-252v252M145 98h350M145 116h350" />
+          <path d="m120 310-41 39m108-39-21 39m287-39 21 39m46-39 41 39M38 350h564" />
+          <path d="M162 156h45m226 0h45m-316 18h25m266 0h25" />
+        </g>
+        <g class="layer car" fill="var(--navy)" stroke="var(--illustration-ink)" stroke-width="4" stroke-linejoin="round">
+          <path d="m214 217 22-53a18 18 0 0 1 17-11h134a18 18 0 0 1 17 11l22 53" />
+          <path d="M220 280v16a7 7 0 0 1-7 7h-17a7 7 0 0 1-7-7v-27m231 11v16a7 7 0 0 0 7 7h17a7 7 0 0 0 7-7v-27" />
+          <path d="M218 210h204l25 23a18 18 0 0 1 6 13v23a13 13 0 0 1-13 13H200a13 13 0 0 1-13-13v-23a18 18 0 0 1 6-13z" />
+          <path d="M271 238h98l-10 21h-78zM250 174h140l11 25H239z" />
+        </g>
+        <g class="layer lights" fill="none" stroke="var(--accent-text)" stroke-width="5" stroke-linecap="round">
+          <path d="M262 86h116" />
+          <path d="m209 239 34 8m188-8-34 8M178 212h19m246 0h19" />
+        </g>
+      </svg>
+      <button class="tilt-hint" type="button" data-tilt-permission hidden aria-label={tiltLabel}>
+        {tiltLabel} <span aria-hidden="true">✨</span>
+      </button>
+    </>
   )}
 </div>
+
+<script>
+  type OrientationWithPermission = typeof DeviceOrientationEvent & {
+    requestPermission?: () => Promise<PermissionState>;
+  };
+
+  const media = document.querySelector<HTMLElement>('[data-hero-tilt]');
+  const hero = media && media.closest('header');
+  const hint = media && media.querySelector<HTMLButtonElement>('[data-tilt-permission]');
+  if (media && hero && hint && 'IntersectionObserver' in window) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    if (!reduced.matches) enableTilt(media, hero, hint, reduced);
+  }
+
+  function enableTilt(media: HTMLElement, hero: HTMLElement, hint: HTMLButtonElement, reduced: MediaQueryList) {
+    const usePointer = matchMedia('(pointer: fine)').matches;
+    const orientation: OrientationWithPermission | undefined =
+      usePointer || !window.isSecureContext ? undefined : window.DeviceOrientationEvent;
+    if (!usePointer && !orientation) return;
+
+    const request = orientation && typeof orientation.requestPermission === 'function'
+      ? orientation.requestPermission.bind(orientation)
+      : undefined;
+    let allowed = !request;
+    let inView = false;
+    let active = false;
+    let frame: number | null = null;
+    let dirty = false;
+    let sampleX = 0, sampleY = 0;
+    let restX = 0, restY = 0, restAngle: number | undefined;
+    let x = 0, y = 0, targetX = 0, targetY = 0;
+    let viewBoxScale = 0;
+
+    function queue() {
+      if (frame === null) frame = requestAnimationFrame(render);
+    }
+
+    function sample(nextX: number, nextY: number) {
+      sampleX = nextX;
+      sampleY = nextY;
+      dirty = true;
+      queue();
+    }
+
+    function onPointer(event: PointerEvent) {
+      if (event.pointerType === 'mouse') sample(event.clientX, event.clientY);
+    }
+
+    function center() {
+      dirty = false;
+      targetX = targetY = 0;
+      queue();
+    }
+
+    function onOrientation({ beta, gamma }: DeviceOrientationEvent) {
+      if (beta !== null && gamma !== null) sample(gamma, beta);
+    }
+
+    function aim() {
+      let dx: number;
+      let dy: number;
+      if (usePointer) {
+        const { left, top, width, height } = hero.getBoundingClientRect();
+        if (!width || !height) return;
+        dx = (sampleX - left) / width * 2 - 1;
+        dy = (sampleY - top) / height * 2 - 1;
+      } else {
+        const angle = screen.orientation ? screen.orientation.angle : window.orientation || 0;
+        // Recenter on the resting pose, including when the screen rotates.
+        if (angle !== restAngle) {
+          restAngle = angle;
+          restX = sampleX;
+          restY = sampleY;
+        }
+        dx = (sampleX - restX) / 22;
+        dy = ((sampleY - restY + 540) % 360 - 180) / 22;
+        if (angle === 90) [dx, dy] = [dy, -dx];
+        if (angle === 270 || angle === -90) [dx, dy] = [-dy, dx];
+        if (Math.abs(angle) === 180) [dx, dy] = [-dx, -dy];
+      }
+      const gain = (usePointer ? 8 : 12) / Math.max(1, Math.hypot(dx, dy));
+      targetX = dx * gain;
+      targetY = dy * gain;
+    }
+
+    function render() {
+      frame = null;
+      if (dirty) {
+        dirty = false;
+        aim();
+      }
+      const dx = targetX - x;
+      const dy = targetY - y;
+      const moving = Math.abs(dx) + Math.abs(dy) > 0.06;
+      if (dx || dy || (!viewBoxScale && (x || y))) {
+        x = moving ? x + dx * 0.18 : targetX;
+        y = moving ? y + dy * 0.18 : targetY;
+        // Convert screen pixels into SVG viewBox units.
+        if (!viewBoxScale) viewBoxScale = 640 / Math.max(1, media.clientWidth);
+        media.style.setProperty('--tilt-x', `${(x * viewBoxScale).toFixed(2)}px`);
+        media.style.setProperty('--tilt-y', `${(y * viewBoxScale).toFixed(2)}px`);
+      }
+      if (moving) queue();
+    }
+
+    function resize() {
+      viewBoxScale = 0;
+      queue();
+    }
+
+    function sync() {
+      const shouldRun = allowed && inView && document.visibilityState === 'visible' && !reduced.matches;
+      if (active === shouldRun) return;
+      active = shouldRun;
+      if (active) {
+        if (usePointer) {
+          hero.addEventListener('pointermove', onPointer, { passive: true });
+          hero.addEventListener('pointerleave', center, { passive: true });
+        } else {
+          window.addEventListener('deviceorientation', onOrientation, { passive: true });
+        }
+        window.addEventListener('resize', resize, { passive: true });
+      } else {
+        hero.removeEventListener('pointermove', onPointer);
+        hero.removeEventListener('pointerleave', center);
+        window.removeEventListener('deviceorientation', onOrientation);
+        window.removeEventListener('resize', resize);
+        if (frame !== null) cancelAnimationFrame(frame);
+        frame = null;
+        dirty = false;
+        restAngle = undefined;
+        x = y = targetX = targetY = viewBoxScale = 0;
+        media.style.removeProperty('--tilt-x');
+        media.style.removeProperty('--tilt-y');
+      }
+    }
+
+    async function askPermission() {
+      if (!request) return;
+      hint.hidden = true;
+      try {
+        allowed = await request() === 'granted';
+      } catch (error) {
+        console.warn('無法啟用裝置方向感應。', error);
+      }
+      sync();
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(media);
+    document.addEventListener('visibilitychange', sync);
+    if (request) {
+      hint.hidden = false;
+      hint.addEventListener('click', askPermission, { once: true, passive: true });
+    }
+
+    function stop() {
+      observer.disconnect();
+      inView = false;
+      document.removeEventListener('visibilitychange', sync);
+      hint.removeEventListener('click', askPermission);
+      hint.hidden = true;
+      sync();
+      if (!reduced.removeEventListener) reduced.removeListener(stop);
+    }
+    if (reduced.addEventListener) reduced.addEventListener('change', stop, { once: true });
+    else reduced.addListener(stop);
+  }
+</script>
 
 <style>
   .media {
@@ -46,6 +226,8 @@ const { photo } = Astro.props;
     --illustration-ink: #e0edf8;
     --illustration-bg: #254760;
 
+    position: relative;
+    overflow: hidden;
     aspect-ratio: 5 / 3;
     border: 1px solid var(--illustration-line);
     border-radius: 1.25rem;
@@ -60,5 +242,48 @@ const { photo } = Astro.props;
     block-size: 100%;
     border-radius: inherit;
     object-fit: cover;
+  }
+
+  .tilt-hint {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 50%;
+    display: none;
+    min-width: 48px;
+    min-height: 48px;
+    min-block-size: var(--tap-target);
+    max-width: calc(100% - 1.5rem);
+    padding: 0.4rem 0.75rem;
+    border: 1px solid var(--secondary-border);
+    border-radius: 0.7rem;
+    background: var(--secondary-bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transform: translateX(-50%);
+  }
+
+  .tilt-hint:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tilt-hint:not([hidden]) {
+      display: block;
+    }
+
+    .garage { --depth: 0.25; }
+    .car { --depth: 0.6; }
+    .lights { --depth: 1; }
+
+    .layer {
+      transform: translate3d(
+        calc(var(--tilt-x, 0px) * var(--depth)),
+        calc(var(--tilt-y, 0px) * var(--depth)),
+        0
+      );
+    }
   }
 </style>
