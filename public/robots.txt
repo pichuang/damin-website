@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://pichuang.github.io/damin-website/sitemap-index.xml

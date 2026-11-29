@@ -1,18 +1,34 @@
+const postalAddress = {
+  postalCode: '600',
+  addressRegion: '嘉義市',
+  addressLocality: '西區',
+  streetAddress: '光路里世賢路三段246號',
+  addressCountry: 'TW',
+} as const;
+const { postalCode, addressRegion, addressLocality, streetAddress } = postalAddress;
+const internationalPhone = '+886-5-236-1983';
+
 export const shop = {
   name: '大銘汽車修護廠',
   tagline: '嘉義在地汽車保養維修・收費透明・老闆內行',
-  address: '600嘉義市西區光路里世賢路三段246號',
+  address: `${postalCode}${addressRegion}${addressLocality}${streetAddress}`,
+  postalAddress,
   phone: {
     display: '05-236-1983',
-    href: 'tel:+88652361983',
+    international: internationalPhone,
+    href: `tel:${internationalPhone.replaceAll('-', '')}`,
   },
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E9%8A%98%E6%B1%BD%E8%BB%8A%E4%BF%AE%E8%AD%B7%E5%BB%A0%20%E5%98%89%E7%BE%A9%E5%B8%82%E4%B8%96%E8%B3%A2%E8%B7%AF%E4%B8%89%E6%AE%B5246%E8%99%9F',
   facebookUrl: 'https://www.facebook.com/damincar',
   geo: { lat: 23.4605581, lng: 120.4338258 },
   hours: {
     rows: [
-      { days: '週一至週六', times: { opens: '08:30', closes: '18:00' } },
-      { days: '週日', times: null },
+      {
+        days: '週一至週六',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        times: { opens: '08:30', closes: '18:00' },
+      },
+      { days: '週日', dayOfWeek: ['Sunday'], times: null },
     ],
     note: '週六不定期休假，請見 Facebook 公告或先來電確認',
   },

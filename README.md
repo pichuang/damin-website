@@ -23,9 +23,17 @@ npm run preview
 
 靜態輸出在 `dist/`，預覽網址同樣包含 `/damin-website/`。
 
-## 修改店家資料與 GA ID
+## 修改店家資料與設定 GA4
 
-店名、地址、電話、地圖連結、營業時間、服務、特色及評論都在 [`src/data/shop.ts`](src/data/shop.ts)；修改該檔後重新建置即可。GA4 的測量 ID 也放在同一檔案的 `gaId` 欄位；M3 接入追蹤前保持空字串，填入 ID 本身不會啟用追蹤。
+店名、地址、電話、地圖與 Facebook 連結、營業時間、服務、特色及評論都在 [`src/data/shop.ts`](src/data/shop.ts)。要啟用 GA4，從 GA4 網頁資料串流複製測量 ID（格式為 `G-…`），填入同一檔案的 `gaId` 再重新建置部署；保留 `''` 則不會載入或執行任何 GA4 程式碼。
+
+| 事件名稱 | 觸發方式 | `link_location` |
+| --- | --- | --- |
+| `click_call` | 點擊電話連結 | `hero`、`hours`、`sticky_bar` |
+| `click_map` | 點擊地圖導航 | `hero`、`hours`、`sticky_bar` |
+| `click_facebook` | 點擊 Facebook 連結 | `hours`、`footer` |
+
+要將事件設為「重要事件（Key events）」，在 GA4 開啟 **管理 → 資料顯示 → 事件**，在「近期事件」找到上述名稱並點選星號。若尚未收到事件，可選擇「建立事件」，輸入相同名稱並開啟「標示為重要事件」。詳細步驟請參考 [GA4 官方說明](https://support.google.com/analytics/answer/13128484)。
 
 ## 更換首頁主圖
 
