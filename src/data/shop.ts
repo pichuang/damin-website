@@ -28,7 +28,7 @@ export const shop = {
   equipment: ['CARSTAR 電腦診斷儀', '德國 HOFMANN 3D 四輪定位設備'],
   tagline: '嘉義在地汽車保養維修・收費透明・老闆內行',
   signage: '米其林輪胎服務中心・嘉義在地汽車維修',
-  serviceSummary: '汽車冷氣、電機與底盤維修，以及機油保養與米其林輪胎服務',
+  serviceSummary: '汽車冷氣、電機、引擎與底盤維修，以及機油保養與米其林輪胎服務',
   address: `${postalCode}${addressRegion}${addressLocality}${postalAddress.streetAddress}`,
   postalAddress,
   plusCode: 'FC6M+6G',
@@ -105,7 +105,8 @@ export const shop = {
   reviewCount: 84,
   repairPolicy,
   services: [
-    { title: '汽車電機', description: '發動與充電系統、感知器、中控鎖等電系檢修，含發電機與啟動馬達維修', icon: '⚡' },
+    { title: '電機', description: '充電系統、感知器、中控鎖等電系檢修，含發電機與啟動馬達維修', icon: '⚡' },
+    { title: '引擎', description: '引擎抖動熄火、漏油處理、引擎大修整理、引擎異音檢修', icon: '🔧' },
     {
       title: '冷氣',
       description: '冷氣不冷、冷媒補充、冷氣管路清洗、壓縮機等空調系統維修',
