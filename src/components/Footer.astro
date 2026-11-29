@@ -1,0 +1,21 @@
+---
+import { shop } from '../data/shop';
+---
+
+<footer class="footer on-navy">
+  <div class="frame">
+    <p><strong>{shop.name}</strong></p>
+    <p class="message">車況、保養與營業時間，歡迎來電詢問。</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding-block: 1.75rem;
+  }
+
+  .message {
+    margin-block-start: 0.25rem;
+    color: var(--muted);
+  }
+</style>

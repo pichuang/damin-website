@@ -1,0 +1,107 @@
+---
+import { shop } from '../data/shop';
+import ActionLink from './ActionLink.astro';
+---
+
+<section class="section visit">
+  <div class="frame">
+    <div class="section-header">
+      <h2>營業時間與地址</h2>
+    </div>
+    <div class="visit-grid">
+      <div class="card">
+        <table aria-describedby="hours-note">
+          <caption>營業時間</caption>
+          <thead>
+            <tr>
+              <th scope="col">星期</th>
+              <th scope="col">時段</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shop.hours.rows.map(({ days, times }) => (
+              <tr>
+                <th scope="row">{days}</th>
+                <td>{times ? (
+                  <><time datetime={times.opens}>{times.opens}</time>–<time datetime={times.closes}>{times.closes}</time></>
+                ) : '公休'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="note" id="hours-note">{shop.hours.note}</p>
+      </div>
+      <div class="card">
+        <h3>店家地址</h3>
+        <address>
+          <p>{shop.address}</p>
+          <a class="phone" href={shop.phone.href} data-track="call">{shop.phone.display}</a>
+        </address>
+        <ActionLink kind="map" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .visit {
+    background: var(--tint);
+  }
+
+  .visit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1rem;
+  }
+
+  table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    text-align: start;
+  }
+
+  caption {
+    margin-block-end: 0.45rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-align: start;
+  }
+
+  th,
+  td {
+    padding: 0.45rem 0;
+    border-block-end: 1px solid var(--border);
+    text-align: start;
+  }
+
+  th + th,
+  td {
+    padding-inline-start: 0.75rem;
+  }
+
+  thead,
+  address {
+    color: var(--muted);
+  }
+
+  .note {
+    margin-block-start: 0.75rem;
+    color: var(--accent-text);
+    font-weight: 650;
+  }
+
+  address {
+    margin-block-end: 0.6rem;
+    font-style: normal;
+  }
+
+  .phone {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: var(--tap-target);
+    min-block-size: var(--tap-target);
+    color: var(--text);
+    font-weight: 700;
+    text-underline-offset: 0.2em;
+  }
+</style>

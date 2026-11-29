@@ -1,0 +1,23 @@
+---
+import { shop } from '../data/shop';
+---
+
+<section class="section">
+  <div class="frame">
+    <div class="section-header">
+      <h2>車主怎麼說</h2>
+      <p>以下為 Google 評論摘要。</p>
+    </div>
+    <ul class="card-grid" role="list">
+      {shop.reviews.map((review) => (
+        <li class="card review"><p>{review}</p></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .review {
+    border-block-start: 3px solid var(--accent-text);
+  }
+</style>

@@ -1,0 +1,100 @@
+---
+import type { ImageMetadata } from 'astro';
+import { shop } from '../data/shop';
+import ActionLink from './ActionLink.astro';
+import HeroMedia from './HeroMedia.astro';
+
+interface Props {
+  photo?: { src: ImageMetadata; alt: string };
+}
+
+const { photo } = Astro.props;
+---
+
+<header class="hero on-navy">
+  <div class="frame hero-frame">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">在地汽車保養與維修</p>
+        <h1>{shop.name}</h1>
+        <p class="tagline">{shop.tagline}</p>
+        <p class="rating">
+          <span class="star" aria-hidden="true">★</span>
+          <strong>{shop.rating} / 5</strong>
+          <span>Google 上 {shop.reviewCount} 則評論</span>
+        </p>
+        <div class="hero-actions">
+          <ActionLink kind="call" />
+          <ActionLink kind="map" />
+        </div>
+      </div>
+      <div class="hero-media">
+        <HeroMedia photo={photo} />
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .hero {
+    --hero-spacing: clamp(2.5rem, 7vw, 6rem);
+
+    padding-block: calc(var(--hero-spacing) + env(safe-area-inset-top, 0px)) var(--hero-spacing);
+  }
+
+  .hero-frame {
+    container: hero / inline-size;
+  }
+
+  .hero-grid {
+    display: grid;
+    align-items: center;
+    gap: clamp(1.75rem, 4vw, 3rem);
+  }
+
+  @container hero (min-width: 52rem) {
+    .hero-grid:has(> .hero-media) {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    }
+  }
+
+  h1 {
+    margin-block: 0.45rem 0;
+    font-size: clamp(2rem, 1.45rem + 2.8vw, 4.25rem);
+    line-height: 1.15;
+  }
+
+  .tagline {
+    margin-block: 0.8rem 1.25rem;
+    color: var(--muted);
+    font-size: clamp(1rem, 0.92rem + 0.55vw, 1.3rem);
+  }
+
+  .rating {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.55rem;
+    color: var(--muted);
+  }
+
+  .rating strong {
+    color: var(--text);
+  }
+
+  .star {
+    color: var(--accent-text);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-block-start: 1.5rem;
+  }
+
+  .hero-actions > :global(a) {
+    flex: 1 1 9rem;
+    max-inline-size: 15rem;
+  }
+</style>

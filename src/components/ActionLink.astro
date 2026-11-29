@@ -1,0 +1,81 @@
+---
+import { shop } from '../data/shop';
+
+interface Props {
+  kind: 'call' | 'map';
+  compact?: boolean;
+}
+
+const { kind, compact = false } = Astro.props;
+const isCall = kind === 'call';
+const mapLabel = 'Google 地圖導航';
+const label = isCall ? '撥打電話' : compact ? '導航' : mapLabel;
+---
+
+<a
+  class:list={['action-link', { primary: isCall, compact }]}
+  href={isCall ? shop.phone.href : shop.mapsUrl}
+  data-track={kind}
+  target={isCall ? undefined : '_blank'}
+  rel={isCall ? undefined : 'noopener'}
+  aria-label={!isCall && compact ? mapLabel : undefined}
+>
+  <span><span aria-hidden="true">{isCall ? '📞' : '🗺️'}</span>{' '}{label}</span>
+</a>
+
+<style>
+  .action-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--tap-target);
+    min-block-size: var(--tap-target);
+    box-sizing: border-box;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--secondary-border);
+    border-radius: 0.7rem;
+    background: var(--secondary-bg);
+    color: var(--text);
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .primary {
+    border-color: var(--primary-border);
+    background: var(--primary-bg);
+    color: var(--primary-text);
+  }
+
+  .compact {
+    min-block-size: var(--bar-target);
+    padding: 0.25rem 0.125rem;
+  }
+
+  @media (hover: hover) {
+    .action-link:hover {
+      background: var(--secondary-hover);
+    }
+
+    .primary:hover {
+      background: var(--primary-hover);
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .action-link {
+      transition: transform 140ms ease-out;
+    }
+
+    .action-link:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .action-link {
+      border-color: LinkText;
+    }
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+import { shop } from '../data/shop';
+---
+
+<section class="section on-navy">
+  <div class="frame why-grid">
+    <div class="section-header">
+      <p class="eyebrow">從檢查到修好，都說清楚</p>
+      <h2>為什麼選我們</h2>
+    </div>
+    <ul role="list">
+      {shop.highlights.map((highlight) => (
+        <li>
+          <span aria-hidden="true">✓</span>
+          {highlight}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .section-header {
+    margin: 0;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.65rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  li span {
+    color: var(--accent-text);
+    font-weight: 700;
+  }
+</style>
