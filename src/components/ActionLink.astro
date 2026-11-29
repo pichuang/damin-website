@@ -4,13 +4,14 @@ import { shop } from '../data/shop';
 interface Props {
   kind: 'call' | 'map' | 'facebook';
   compact?: boolean;
+  label?: string;
 }
 
-const { kind, compact = false } = Astro.props;
+const { kind, compact = false, label: customLabel } = Astro.props;
 const isCall = kind === 'call';
 const isFacebook = kind === 'facebook';
 const mapLabel = 'Google 地圖導航';
-const label = isCall ? '撥打電話' : isFacebook ? 'Facebook' : compact ? '導航' : mapLabel;
+const label = customLabel ?? (isCall ? '撥打電話' : isFacebook ? 'Facebook' : compact ? '導航' : mapLabel);
 const ariaLabel = isFacebook ? `${shop.name} Facebook 粉絲專頁` : kind === 'map' && compact ? mapLabel : undefined;
 ---
 
