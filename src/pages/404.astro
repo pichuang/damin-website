@@ -1,0 +1,45 @@
+---
+import ActionLink from '../components/ActionLink.astro';
+import { shop } from '../data/shop';
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title={`找不到頁面｜${shop.name}`}
+  description="這個頁面已移除或網址有誤。請回首頁查看維修服務、營業時間與地址。"
+  noindex
+>
+  <main class="section">
+    <div class="frame">
+      <div class="card">
+        <p class="eyebrow">404</p>
+        <h1>找不到這個頁面</h1>
+        <p>這個頁面可能已移除。請回首頁查看維修服務與營業時間。</p>
+        <nav class="actions" aria-label="首頁與聯絡方式" data-location="404">
+          <ActionLink kind="home" />
+          <ActionLink kind="call" href={`tel:${shop.phone.display}`} label={`撥打 ${shop.phone.display}`} />
+          <ActionLink kind="map" />
+        </nav>
+      </div>
+    </div>
+  </main>
+</Base>
+
+<style>
+  h1 {
+    font-size: clamp(1.75rem, 1.4rem + 2vw, 2.75rem);
+    line-height: 1.25;
+  }
+
+  h1 + p {
+    margin-block-start: 0.5rem;
+    color: var(--muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-block-start: 1.25rem;
+  }
+</style>
