@@ -100,7 +100,7 @@ npm run preview                          # 用瀏覽器切 375×812 實際看過
 | GitHub Pages | repo `pichuang/damin-website`，source＝GitHub Actions，custom domain `da-min.tw`，Enforce HTTPS 開啟 | 憑證 Let's Encrypt，GitHub 自動續約 |
 | Cloudflare DNS | `da-min.tw`、`www` 都是 CNAME → `pichuang.github.io`，**DNS only（灰雲）**；MX `0 .`、SPF `v=spf1 -all`（網域不收發信） | 不要開 proxy；改 DNS 前先備份 |
 | Google Search Console | 網域資源 `sc-domain:da-min.tw`（TXT 驗證），已提交 `https://da-min.tw/sitemap-index.xml` | 新頁面可用「網址審查 → 要求建立索引」 |
-| GA4 | 評估 ID `G-PBQPHSYQGW` | 可在 GA4「即時」報表確認 |
+| GA4 | 資源 da-min.tw（ID 492293649）、評估 ID `G-PBQPHSYQGW`；台灣時區、新台幣；事件資料保留 14 個月；加強型評估開啟；自訂維度「點擊位置」(`link_location`)；已連結 Search Console `sc-domain:da-min.tw` | `click_call`、`click_map` 需在 GA4 收到資料後（約 24 小時）到「管理 → 事件」標為重要事件；可在「即時」報表確認 |
 | Google 商家檔案 | 已驗證；網站欄位 `https://da-min.tw/`；類別、說明、服務已整理（不含 Mobil 1） | 營業時間變動、休假日要用「特殊營業時間」同步 |
 | Facebook 粉專 | https://www.facebook.com/damincar | 每月休假日公告來源 |
 | 舊網站 | 原 WordPress（Bluehost）已停用 | 不要恢復舊 DNS |
