@@ -87,7 +87,12 @@ export const shop = {
     { title: '汽車電機', description: '發動與充電系統、感知器、中控鎖等電系檢修，含發電機與啟動馬達維修', icon: '⚡' },
     { title: '冷氣', description: '冷氣不冷檢修、漏氣（漏氟）檢測、冷媒補充及壓縮機等空調系統維修', icon: '❄️' },
     { title: '底盤', description: '懸吊、三角架、避震器、轉向系統檢修', icon: '🚘' },
-    { title: 'Mobil 1 機油保養', description: 'Mobil 1 機油更換，以及剎車、變速箱等定期保養', icon: '🛢️' },
+    {
+      title: 'Mobil 1 機油保養',
+      description: 'Mobil 1 機油更換，以及煞車、變速箱等定期保養，也提供煞車維修',
+      topics: ['煞車保養與維修', '變速箱保養'],
+      icon: '🛢️',
+    },
     { title: '米其林輪胎', description: '輪胎更換、3D 四輪定位', icon: '🛞' },
   ],
   highlights: [

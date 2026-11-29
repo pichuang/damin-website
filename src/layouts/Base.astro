@@ -77,7 +77,10 @@ const structuredData = isHome ? JSON.stringify({
       image: socialImage,
       hasMap: shop.mapsUrl,
       sameAs: [shop.facebookUrl, shop.mapsUrl],
-      knowsAbout: shop.services.map(({ title }) => title),
+      knowsAbout: shop.services.flatMap((service) => [
+        service.title,
+        ...('topics' in service ? service.topics : []),
+      ]),
     },
     {
       ...website,
