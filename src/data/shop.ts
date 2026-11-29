@@ -116,8 +116,8 @@ export const shop = {
     { title: '底盤', description: '懸吊、三角架、避震器、轉向系統檢修', icon: '🚘' },
     {
       title: '機油保養',
-      description: '機油更換與定期保養，以及煞車、變速箱等定期保養',
-      topics: ['煞車保養與維修', '變速箱保養'],
+      description: '機油更換與定期保養，以及煞車油、變速箱油等定期保養',
+      topics: ['煞車油保養', '變速箱油保養'],
       icon: '🛢️',
     },
     { title: '米其林輪胎', description: '輪胎更換、3D 四輪定位', icon: '🛞' },
