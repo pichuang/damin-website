@@ -37,18 +37,9 @@ npm run preview
 
 ## 更換首頁主圖
 
-目前主圖為自製 SVG，不需載入外部資源。要換成店家實拍，把照片（建議寬度至少 1280 像素）放到 `src/assets/shop-photo.jpg`，在 `src/pages/index.astro` 前置區塊匯入，再將照片與替代文字傳給 `Hero`：
+[`Hero.astro`](src/components/Hero.astro) 使用裁切後的 `src/assets/storefront-signs.webp` 作為首屏背景，建置時產生不同尺寸的 AVIF、WebP 及 JPEG。原始照片 `src/assets/storefront.webp` 保留但不發布；前景的汽車插畫由 `HeroMedia.astro` 提供。
 
-```astro
----
-import shopPhoto from '../assets/shop-photo.jpg';
-// 保留其他既有匯入。
----
-
-<Hero photo={{ src: shopPhoto, alt: '大銘汽車修護廠門口與維修工位' }} />
-```
-
-依實際照片內容撰寫 `alt`。`HeroMedia.astro` 會使用 `astro:assets` 的 `<Picture>` 在建置時產生不同尺寸的 AVIF、WebP 及 JPEG 備用圖，並優先載入主圖。
+更換照片時，請一併檢查裁切後的招牌，以及 `public/og-image.png`（1200 × 630）的社群分享圖。
 
 ## 部署
 

@@ -14,14 +14,14 @@ const foundedDate = '1989-06';
 const [foundedYear, foundedMonth] = foundedDate.split('-');
 
 export const shop = {
-  name: '大民汽車',
+  name: '大銘汽車',
   alternateName: mapSearchName,
   foundedDate,
   history: `創立於 ${foundedYear} 年 ${Number(foundedMonth)} 月，在地經營逾三十年`,
   equipment: ['CARSTAR 電腦診斷儀', '德國 HOFMANN 3D 四輪定位設備'],
   tagline: '嘉義在地汽車保養維修・收費透明・老闆內行',
-  signage: 'Mobil 1 車養護・米其林輪胎服務中心',
-  serviceSummary: '汽車電機、冷氣、底盤維修，以及 Mobil 1 保養與米其林輪胎服務',
+  signage: '米其林輪胎服務中心・嘉義在地汽車維修',
+  serviceSummary: '汽車冷氣、電機與底盤維修，以及機油保養與米其林輪胎服務',
   address: `${postalCode}${addressRegion}${addressLocality}${streetAddress}`,
   postalAddress,
   plusCode: 'FC6M+6G',
@@ -52,8 +52,8 @@ export const shop = {
   ],
   faq: [
     {
-      question: '汽車冷氣不冷，可以處理嗎？',
-      answer: '可以，我們會先檢查冷媒與空調系統，找出原因再建議怎麼修。',
+      question: '冷氣有異味或不夠冷，可以做管路清洗嗎？',
+      answer: '可以，我們會先檢查冷媒與空調系統，再依檢查結果建議是否需要清洗。',
     },
     {
       question: '底盤有異音，要檢查哪裡？',
@@ -85,11 +85,16 @@ export const shop = {
   repairPolicy,
   services: [
     { title: '汽車電機', description: '發動與充電系統、感知器、中控鎖等電系檢修，含發電機與啟動馬達維修', icon: '⚡' },
-    { title: '冷氣', description: '冷氣不冷檢修、漏氣（漏氟）檢測、冷媒補充及壓縮機等空調系統維修', icon: '❄️' },
+    {
+      title: '冷氣',
+      description: '冷氣不冷、冷媒補充、冷氣管路清洗、壓縮機等空調系統維修',
+      topics: ['冷氣管路清洗'],
+      icon: '❄️',
+    },
     { title: '底盤', description: '懸吊、三角架、避震器、轉向系統檢修', icon: '🚘' },
     {
-      title: 'Mobil 1 機油保養',
-      description: 'Mobil 1 機油更換，以及煞車、變速箱等定期保養，也提供煞車維修',
+      title: '機油保養',
+      description: '機油更換與定期保養，以及煞車、變速箱等定期保養',
       topics: ['煞車保養與維修', '變速箱保養'],
       icon: '🛢️',
     },

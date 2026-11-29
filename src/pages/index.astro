@@ -3,17 +3,17 @@ import Faq from '../components/Faq.astro';
 import Footer from '../components/Footer.astro';
 import Hero from '../components/Hero.astro';
 import HoursLocation from '../components/HoursLocation.astro';
-import MobileActions from '../components/MobileActions.astro';
 import Reviews from '../components/Reviews.astro';
 import Services from '../components/Services.astro';
+import StickyActions from '../components/StickyActions.astro';
 import WhyUs from '../components/WhyUs.astro';
 import { shop } from '../data/shop';
 import Base from '../layouts/Base.astro';
 ---
 
 <Base
-  title={`${shop.name}｜嘉義修車廠：汽車冷氣、底盤與保養`}
-  description={`${shop.name}在嘉義市西區世賢路三段，提供${shop.serviceSummary}。預約請洽 ${shop.phone.display}。`}
+  title={`${shop.name}｜嘉義修車廠：汽車冷氣、底盤、機油保養與米其林輪胎`}
+  description={`${shop.name}是嘉義市西區世賢路三段的修車廠，提供${shop.serviceSummary}。預約請洽 ${shop.phone.display}。`}
   isHome
 >
   <Hero />
@@ -25,5 +25,5 @@ import Base from '../layouts/Base.astro';
     <Faq />
   </main>
   <Footer />
-  <MobileActions />
+  <StickyActions />
 </Base>

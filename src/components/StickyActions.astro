@@ -2,7 +2,7 @@
 import ActionLink from './ActionLink.astro';
 ---
 
-<nav class="mobile-actions" aria-label="快速聯絡" data-location="sticky_bar">
+<nav class="sticky-actions" aria-label="快速聯絡" data-location="sticky_bar">
   <div class="frame actions">
     <ActionLink kind="call" compact />
     <ActionLink kind="map" compact />
@@ -10,7 +10,7 @@ import ActionLink from './ActionLink.astro';
 </nav>
 
 <style>
-  .mobile-actions {
+  .sticky-actions {
     position: fixed;
     z-index: 1;
     inset-inline: 0;
@@ -27,7 +27,7 @@ import ActionLink from './ActionLink.astro';
   }
 
   @media (min-width: 48rem) {
-    .mobile-actions {
+    .sticky-actions {
       display: none;
     }
   }

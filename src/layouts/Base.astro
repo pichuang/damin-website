@@ -40,7 +40,7 @@ const structuredData = isHome ? JSON.stringify({
       name: shop.name,
       alternateName: shop.alternateName,
       foundingDate: shop.foundedDate,
-      description: `${shop.history}。廠內設備：${shop.equipment.join('、')}。`,
+      description: `提供${shop.serviceSummary}。${shop.history}。廠內設備：${shop.equipment.join('、')}。`,
       address: {
         '@context': { '@language': 'zh-TW' },
         '@type': 'PostalAddress',
