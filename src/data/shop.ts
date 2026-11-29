@@ -9,6 +9,7 @@ const { postalCode, addressRegion, addressLocality, streetAddress } = postalAddr
 const internationalPhone = '+886-5-236-1983';
 const mapSearchName = '大銘汽車修護廠';
 const saturdayNote = '週六不定期休假，請見 Facebook 公告或先來電確認';
+const repairPolicy = '會先檢查車況，說明維修項目和費用，等你同意再施工。不亂換零件。';
 
 export const shop = {
   name: '大民汽車',
@@ -18,6 +19,7 @@ export const shop = {
   serviceSummary: '汽車電機、冷氣、底盤維修，以及 Mobil 1 保養與米其林輪胎服務',
   address: `${postalCode}${addressRegion}${addressLocality}${streetAddress}`,
   postalAddress,
+  plusCode: 'FC6M+6G',
   phone: {
     display: '05-236-1983',
     international: internationalPhone,
@@ -66,7 +68,7 @@ export const shop = {
     },
     {
       question: '維修會先報價嗎？',
-      answer: '會先檢查車況，說明維修項目和費用，等你同意再施工。不亂換零件。',
+      answer: repairPolicy,
     },
     {
       question: '從雲林或臺南來，要導航到哪裡？',
@@ -75,6 +77,7 @@ export const shop = {
   ],
   rating: 4.6,
   reviewCount: 84,
+  repairPolicy,
   services: [
     { title: '汽車電機', description: '發動、充電系統、感知器、中控鎖等電系故障診斷與維修', icon: '⚡' },
     { title: '冷氣', description: '冷氣不冷、冷媒補充、壓縮機等空調系統維修', icon: '❄️' },
