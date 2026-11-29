@@ -43,6 +43,13 @@ import ActionLink from './ActionLink.astro';
         </div>
       </div>
     </div>
+    <section class="service-area" aria-labelledby="service-area-heading">
+      <h3 id="service-area-heading">服務地區</h3>
+      <p>店在嘉義市西區世賢路三段，歡迎嘉義、雲林及北臺南的車主來電預約。</p>
+      <ul class="area-tags" role="list">
+        {shop.serviceArea.map((area) => <li>{'label' in area ? area.label : area.name}</li>)}
+      </ul>
+    </section>
   </div>
 </section>
 
@@ -61,6 +68,30 @@ import ActionLink from './ActionLink.astro';
     display: flex;
     flex-wrap: wrap;
     gap: 0.65rem;
+  }
+
+  .service-area {
+    margin-block-start: 1.5rem;
+  }
+
+  .service-area p {
+    color: var(--muted);
+  }
+
+  .area-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block: 0.75rem 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .area-tags li {
+    padding: 0.2rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
   }
 
   table {

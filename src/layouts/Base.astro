@@ -5,9 +5,16 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description: string;
+  isHome?: boolean;
 }
 
-const { title, description } = Astro.props;
+interface AreaPlace {
+  '@type': 'City' | 'AdministrativeArea';
+  name: string;
+  containedInPlace?: AreaPlace;
+}
+
+const { title, description, isHome = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const socialImage = new URL(`${base}/og-image.png`, canonical).href;
@@ -19,38 +26,86 @@ if (gaId && !/^G-[A-Z0-9]+$/.test(gaId)) {
 const gtagUrl = new URL('https://www.googletagmanager.com/gtag/js');
 gtagUrl.searchParams.set('id', gaId);
 
-const structuredData = JSON.stringify({
+const business = { '@id': new URL('#business', canonical).href };
+const website = { '@id': new URL('#website', canonical).href };
+const webpage = { '@id': new URL('#webpage', canonical).href };
+const faq = { '@id': new URL('#faq', canonical).href };
+const structuredData = isHome ? JSON.stringify({
   '@context': 'https://schema.org',
-  '@type': 'AutoRepair',
-  name: shop.name,
-  address: {
-    '@context': { '@language': 'zh-TW' },
-    '@type': 'PostalAddress',
-    ...shop.postalAddress,
-  },
-  telephone: shop.phone.international,
-  geo: {
-    '@type': 'GeoCoordinates',
-    latitude: shop.geo.lat,
-    longitude: shop.geo.lng,
-  },
-  openingHoursSpecification: shop.hours.rows.flatMap(({ dayOfWeek, times }) => times ? [{
-    '@type': 'OpeningHoursSpecification',
-    dayOfWeek: dayOfWeek.map((day) => `https://schema.org/${day}`),
-    ...times,
-  }] : []),
-  hasOfferCatalog: {
-    '@type': 'OfferCatalog',
-    name: '維修與保養服務',
-    itemListElement: shop.services.map(({ title, description }) => ({
-      '@type': 'Offer',
-      itemOffered: { '@type': 'Service', name: title, description },
-    })),
-  },
-  url: canonical.href,
-  image: socialImage,
-  sameAs: [shop.facebookUrl],
-}).replace(/</g, '\\u003c');
+  '@graph': [
+    {
+      ...business,
+      '@type': 'AutoRepair',
+      name: shop.name,
+      alternateName: shop.alternateName,
+      address: {
+        '@context': { '@language': 'zh-TW' },
+        '@type': 'PostalAddress',
+        ...shop.postalAddress,
+      },
+      telephone: shop.phone.international,
+      geo: {
+        '@type': 'GeoCoordinates',
+        latitude: shop.geo.lat,
+        longitude: shop.geo.lng,
+      },
+      openingHoursSpecification: shop.hours.rows.flatMap(({ dayOfWeek, times }) => times ? [{
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: dayOfWeek.map((day) => `https://schema.org/${day}`),
+        ...times,
+      }] : []),
+      areaServed: shop.serviceArea.flatMap<AreaPlace>((area) => {
+        const region = { '@type': area.type, name: area.name };
+        return 'label' in area ? area.localities.map((name) => ({
+          '@type': 'AdministrativeArea',
+          name,
+          containedInPlace: region,
+        })) : [region];
+      }),
+      hasOfferCatalog: {
+        '@type': 'OfferCatalog',
+        name: '維修與保養服務',
+        itemListElement: shop.services.map(({ title, description }) => ({
+          '@type': 'Offer',
+          itemOffered: { '@type': 'Service', name: title, description },
+        })),
+      },
+      url: canonical.href,
+      image: socialImage,
+      hasMap: shop.mapsUrl,
+      sameAs: [shop.facebookUrl, shop.mapsUrl],
+      knowsAbout: shop.services.map(({ title }) => title),
+    },
+    {
+      ...website,
+      '@type': 'WebSite',
+      url: canonical.href,
+      name: shop.name,
+      publisher: business,
+    },
+    {
+      ...webpage,
+      '@type': 'WebPage',
+      url: canonical.href,
+      name: title,
+      description,
+      isPartOf: website,
+      about: business,
+      hasPart: faq,
+    },
+    {
+      ...faq,
+      '@type': 'FAQPage',
+      url: faq['@id'],
+      isPartOf: webpage,
+      mainEntity: shop.faq.map(({ question, answer }) => ({
+        '@type': 'Question',
+        name: question,
+        acceptedAnswer: { '@type': 'Answer', text: answer },
+      })),
+    },
+  ],
+}).replace(/</g, '\\u003c') : undefined;
 ---
 
 <!doctype html>
@@ -78,7 +133,15 @@ const structuredData = JSON.stringify({
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={socialImage} />
     <meta name="twitter:image:alt" content={socialImageAlt} />
-    <script is:inline type="application/ld+json" set:html={structuredData}></script>
+    {isHome && (
+      <>
+        <meta name="geo.region" content="TW-CYI" />
+        <meta name="geo.placename" content={shop.postalAddress.addressRegion} />
+        <meta name="geo.position" content={`${shop.geo.lat};${shop.geo.lng}`} />
+        <meta name="ICBM" content={`${shop.geo.lat}, ${shop.geo.lng}`} />
+        <script is:inline type="application/ld+json" set:html={structuredData}></script>
+      </>
+    )}
     {gaId && (
       <>
         <script is:inline set:html={`

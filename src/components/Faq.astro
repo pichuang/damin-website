@@ -1,0 +1,59 @@
+---
+import { shop } from '../data/shop';
+---
+
+<section class="section" id="faq" aria-labelledby="faq-heading">
+  <div class="frame">
+    <div class="section-header">
+      <h2 id="faq-heading">常見問題</h2>
+    </div>
+    <div class="faq-list">
+      {shop.faq.map(({ question, answer }) => (
+        <details>
+          <summary>{question}</summary>
+          <p>{answer}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-list {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  details {
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    background: var(--surface);
+  }
+
+  summary {
+    padding: 0.75rem 1rem;
+    border-radius: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  summary::marker {
+    color: var(--accent-text);
+  }
+
+  summary:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  details p {
+    padding: 0 1rem 1rem;
+    color: var(--muted);
+  }
+
+  @media (forced-colors: active) {
+    summary:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+</style>

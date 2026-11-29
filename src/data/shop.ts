@@ -7,9 +7,12 @@ const postalAddress = {
 } as const;
 const { postalCode, addressRegion, addressLocality, streetAddress } = postalAddress;
 const internationalPhone = '+886-5-236-1983';
+const mapSearchName = '大銘汽車修護廠';
+const saturdayNote = '週六不定期休假，請見 Facebook 公告或先來電確認';
 
 export const shop = {
-  name: '大銘汽車修護廠',
+  name: '大民汽車',
+  alternateName: mapSearchName,
   tagline: '嘉義在地汽車保養維修・收費透明・老闆內行',
   signage: 'Mobil 1 車養護・米其林輪胎服務中心',
   serviceSummary: '汽車電機、冷氣、底盤維修，以及 Mobil 1 保養與米其林輪胎服務',
@@ -20,7 +23,7 @@ export const shop = {
     international: internationalPhone,
     href: `tel:${internationalPhone.replaceAll('-', '')}`,
   },
-  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E9%8A%98%E6%B1%BD%E8%BB%8A%E4%BF%AE%E8%AD%B7%E5%BB%A0%20%E5%98%89%E7%BE%A9%E5%B8%82%E4%B8%96%E8%B3%A2%E8%B7%AF%E4%B8%89%E6%AE%B5246%E8%99%9F',
+  mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${mapSearchName} 嘉義市世賢路三段246號`)}`,
   facebookUrl: 'https://www.facebook.com/damincar',
   geo: { lat: 23.4605581, lng: 120.4338258 },
   hours: {
@@ -32,8 +35,44 @@ export const shop = {
       },
       { days: '週日', dayOfWeek: ['Sunday'], times: null },
     ],
-    note: '週六不定期休假，請見 Facebook 公告或先來電確認',
+    note: saturdayNote,
   },
+  serviceArea: [
+    { name: '嘉義市', type: 'City', localities: ['東區', '西區'] },
+    { name: '嘉義縣', type: 'AdministrativeArea', localities: ['民雄鄉', '水上鄉', '太保市', '朴子市', '中埔鄉', '竹崎鄉'] },
+    { name: '雲林縣', type: 'AdministrativeArea', localities: ['斗六市', '虎尾鎮', '斗南鎮'] },
+    { name: '臺南市', type: 'City', label: '北臺南', localities: ['新營區', '白河區', '柳營區'] },
+  ],
+  faq: [
+    {
+      question: '汽車冷氣不冷，可以處理嗎？',
+      answer: '可以，我們會先檢查冷媒與空調系統，找出原因再建議怎麼修。',
+    },
+    {
+      question: '底盤有異音，要檢查哪裡？',
+      answer: '會先檢查懸吊、三角架、避震器和轉向系統，再依異音出現的時機找出原因。',
+    },
+    {
+      question: '多久要換一次機油？',
+      answer: '優先依車主手冊的週期更換；一般約每 5,000–10,000 公里，實際仍以車況與用車習慣為準。',
+    },
+    {
+      question: '有米其林輪胎嗎？需要先預約嗎？',
+      answer: '有米其林輪胎服務。建議先來電提供輪胎尺寸，確認庫存並預約。',
+    },
+    {
+      question: '週六有營業嗎？',
+      answer: `${saturdayNote}。`,
+    },
+    {
+      question: '維修會先報價嗎？',
+      answer: '會先檢查車況，說明維修項目和費用，等你同意再施工。不亂換零件。',
+    },
+    {
+      question: '從雲林或臺南來，要導航到哪裡？',
+      answer: '店在嘉義市西區世賢路三段，可用首頁的 Google 地圖按鈕導航。',
+    },
+  ],
   rating: 4.6,
   reviewCount: 84,
   services: [
