@@ -11,7 +11,7 @@ npm ci
 npm run dev
 ```
 
-開啟 <http://localhost:4321/damin-website/>。
+開啟 <http://localhost:4321/>。
 
 ## 建置與預覽
 
@@ -21,7 +21,7 @@ npx astro check
 npm run preview
 ```
 
-靜態輸出在 `dist/`，預覽網址同樣包含 `/damin-website/`。
+靜態輸出在 `dist/`，預覽同樣從根路徑 `/` 開啟。
 
 ## 修改店家資料與設定 GA4
 
@@ -52,4 +52,10 @@ import shopPhoto from '../assets/shop-photo.jpg';
 
 ## 部署
 
-在 GitHub 儲存庫的 **Settings → Pages → Build and deployment → Source** 選擇 **GitHub Actions**。之後推送到 `main` 時，`.github/workflows/deploy.yml` 會建置並部署到 <https://pichuang.github.io/damin-website/>。
+在 GitHub 儲存庫的 **Settings → Pages → Build and deployment → Source** 選擇 **GitHub Actions**。完成下列自訂網域設定後，推送到 `main` 時，`.github/workflows/deploy.yml` 會建置並部署到 <https://da-min.tw/>。
+
+### 自訂網域設定
+
+1. 在 Cloudflare DNS 新增 CNAME 記錄：名稱 `@`，目標 `pichuang.github.io`。Cloudflare 會透過 CNAME Flattening 處理根網域的 CNAME。
+2. 在 GitHub 儲存庫的 **Settings → Pages → Custom domain** 填入 `da-min.tw` 並儲存。
+3. 等待 DNS 生效與憑證簽發後，勾選 **Enforce HTTPS**。
