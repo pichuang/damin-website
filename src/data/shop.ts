@@ -21,8 +21,8 @@ export function formatJobSalary(minSalary: number) {
 }
 
 export const shop = {
-  name: '大銘汽車',
-  alternateName: mapSearchName,
+  name: mapSearchName,
+  alternateName: '大銘汽車',
   foundedDate,
   history: `創立於 ${foundedYear} 年 ${Number(foundedMonth)} 月，在地經營逾三十年`,
   equipment: ['CARSTAR 電腦診斷儀', '德國 HOFMANN 3D 四輪定位設備'],
