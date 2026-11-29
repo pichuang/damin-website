@@ -31,6 +31,12 @@ export const GET: APIRoute = ({ site }) => {
 
 營業時間：${hours}。${shop.hours.note}。
 
+### 創立與設備
+
+${shop.history}。
+
+廠內設備：${shop.equipment.join('、')}。
+
 ### 維修與保養服務
 
 ${services}

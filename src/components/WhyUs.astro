@@ -9,7 +9,7 @@ import { shop } from '../data/shop';
       <h2>為什麼選我們</h2>
     </div>
     <ul role="list">
-      {shop.highlights.map((highlight) => (
+      {[shop.history, ...shop.equipment, ...shop.highlights].map((highlight) => (
         <li>
           <span aria-hidden="true">✓</span>
           {highlight}

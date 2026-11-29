@@ -10,10 +10,15 @@ const internationalPhone = '+886-5-236-1983';
 const mapSearchName = '大銘汽車修護廠';
 const saturdayNote = '週六不定期休假，請見 Facebook 公告或先來電確認';
 const repairPolicy = '會先檢查車況，說明維修項目和費用，等你同意再施工。不亂換零件。';
+const foundedDate = '1989-06';
+const [foundedYear, foundedMonth] = foundedDate.split('-');
 
 export const shop = {
   name: '大民汽車',
   alternateName: mapSearchName,
+  foundedDate,
+  history: `創立於 ${foundedYear} 年 ${Number(foundedMonth)} 月，在地經營逾三十年`,
+  equipment: ['CARSTAR 電腦診斷儀', '德國 HOFMANN 3D 四輪定位設備'],
   tagline: '嘉義在地汽車保養維修・收費透明・老闆內行',
   signage: 'Mobil 1 車養護・米其林輪胎服務中心',
   serviceSummary: '汽車電機、冷氣、底盤維修，以及 Mobil 1 保養與米其林輪胎服務',
@@ -79,16 +84,11 @@ export const shop = {
   reviewCount: 84,
   repairPolicy,
   services: [
-    { title: '汽車電機', description: '發動、充電系統、感知器、中控鎖等電系故障診斷與維修', icon: '⚡' },
-    { title: '冷氣', description: '冷氣不冷、冷媒補充、壓縮機等空調系統維修', icon: '❄️' },
+    { title: '汽車電機', description: '發動與充電系統、感知器、中控鎖等電系檢修，含發電機與啟動馬達維修', icon: '⚡' },
+    { title: '冷氣', description: '冷氣不冷檢修、漏氣（漏氟）檢測、冷媒補充及壓縮機等空調系統維修', icon: '❄️' },
     { title: '底盤', description: '懸吊、三角架、避震器、轉向系統檢修', icon: '🚘' },
-    { title: 'Mobil 1 機油保養', description: 'Mobil 1 機油更換與定期保養', icon: '🛢️' },
-    {
-      title: '米其林輪胎',
-      // TODO：待店家確認「定位與平衡」。
-      description: '米其林輪胎服務中心，輪胎更換、定位與平衡檢查。',
-      icon: '🛞',
-    },
+    { title: 'Mobil 1 機油保養', description: 'Mobil 1 機油更換，以及剎車、變速箱等定期保養', icon: '🛢️' },
+    { title: '米其林輪胎', description: '輪胎更換、3D 四輪定位', icon: '🛞' },
   ],
   highlights: [
     '老闆與技師熟悉各類車況',
