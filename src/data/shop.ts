@@ -11,6 +11,8 @@ const internationalPhone = '+886-5-236-1983';
 export const shop = {
   name: '大銘汽車修護廠',
   tagline: '嘉義在地汽車保養維修・收費透明・老闆內行',
+  signage: 'Mobil 1 車養護・米其林輪胎服務中心',
+  serviceSummary: '汽車電機、冷氣、底盤維修，以及 Mobil 1 保養與米其林輪胎服務',
   address: `${postalCode}${addressRegion}${addressLocality}${streetAddress}`,
   postalAddress,
   phone: {
@@ -38,6 +40,13 @@ export const shop = {
     { title: '汽車電機', description: '發動、充電系統、感知器、中控鎖等電系故障診斷與維修', icon: '⚡' },
     { title: '冷氣', description: '冷氣不冷、冷媒補充、壓縮機等空調系統維修', icon: '❄️' },
     { title: '底盤', description: '懸吊、三角架、避震器、轉向系統檢修', icon: '🚘' },
+    { title: 'Mobil 1 機油保養', description: 'Mobil 1 機油更換與定期保養', icon: '🛢️' },
+    {
+      title: '米其林輪胎',
+      // TODO：待店家確認「定位與平衡」。
+      description: '米其林輪胎服務中心，輪胎更換、定位與平衡檢查。',
+      icon: '🛞',
+    },
   ],
   highlights: [
     '老闆與技師熟悉各類車況',

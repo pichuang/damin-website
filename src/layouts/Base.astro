@@ -39,6 +39,14 @@ const structuredData = JSON.stringify({
     dayOfWeek: dayOfWeek.map((day) => `https://schema.org/${day}`),
     ...times,
   }] : []),
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: '維修與保養服務',
+    itemListElement: shop.services.map(({ title, description }) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: title, description },
+    })),
+  },
   url: canonical.href,
   image: socialImage,
   sameAs: [shop.facebookUrl],

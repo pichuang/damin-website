@@ -6,7 +6,7 @@ import { shop } from '../data/shop';
   <div class="frame">
     <div class="section-header">
       <h2>維修與保養服務</h2>
-      <p>從日常保養到故障檢修，先了解車況，再說明處理方式。</p>
+      <p>{shop.serviceSummary}</p>
     </div>
     <ul class="card-grid" role="list">
       {shop.services.map(({ title, description, icon }) => (

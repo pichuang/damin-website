@@ -15,7 +15,7 @@ const { photo } = Astro.props;
   <div class="frame hero-frame">
     <div class="hero-grid">
       <div>
-        <p class="eyebrow">在地汽車保養與維修</p>
+        <p class="eyebrow">{shop.signage}</p>
         <h1>{shop.name}</h1>
         <p class="tagline">{shop.tagline}</p>
         <p class="rating">
@@ -94,7 +94,9 @@ const { photo } = Astro.props;
   }
 
   .hero-actions > :global(a) {
-    flex: 1 1 9rem;
+    flex: 1 1 auto;
     max-inline-size: 15rem;
+    padding-inline: 0.65rem;
+    white-space: nowrap;
   }
 </style>
