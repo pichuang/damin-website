@@ -37,7 +37,10 @@ import ActionLink from './ActionLink.astro';
           <p>{shop.address}</p>
           <a class="phone" href={shop.phone.href} data-track="call">{shop.phone.display}</a>
         </address>
-        <ActionLink kind="map" />
+        <div class="visit-actions">
+          <ActionLink kind="map" />
+          <ActionLink kind="facebook" />
+        </div>
       </div>
     </div>
   </div>
@@ -52,6 +55,12 @@ import ActionLink from './ActionLink.astro';
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
     gap: 1rem;
+  }
+
+  .visit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
   }
 
   table {

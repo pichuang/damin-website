@@ -21,6 +21,16 @@ import { shop } from '../data/shop';
 </section>
 
 <style>
+  .card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 56rem) {
+    .card-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
   .icon {
     display: grid;
     place-items: center;
