@@ -13,6 +13,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const socialImage = new URL(`${base}/og-image.png`, canonical).href;
 const socialImageAlt = `${shop.name}與車庫插畫`;
 const gaId = shop.gaId.trim();
+if (gaId && !/^G-[A-Z0-9]+$/.test(gaId)) {
+  throw new Error('GA4 測量 ID 必須使用 G- 開頭的格式。');
+}
 const gtagUrl = new URL('https://www.googletagmanager.com/gtag/js');
 gtagUrl.searchParams.set('id', gaId);
 
@@ -70,13 +73,13 @@ const structuredData = JSON.stringify({
     <script is:inline type="application/ld+json" set:html={structuredData}></script>
     {gaId && (
       <>
-        <script is:inline define:vars={{ gaId }}>
+        <script is:inline set:html={`
           window.dataLayer = window.dataLayer || [];
           window.gtag = function () {
             window.dataLayer.push(arguments);
           };
           window.gtag('js', new Date());
-          window.gtag('config', gaId);
+          window.gtag('config', '${gaId}');
 
           const events = new Map([
             ['call', 'click_call'],
@@ -90,7 +93,7 @@ const structuredData = JSON.stringify({
             const location = link?.closest('[data-location]')?.getAttribute('data-location');
             if (eventName && location) window.gtag('event', eventName, { link_location: location });
           }, { passive: true });
-        </script>
+        `}></script>
         <script is:inline async fetchpriority="low" src={gtagUrl.href}></script>
       </>
     )}

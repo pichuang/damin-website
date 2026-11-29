@@ -52,5 +52,5 @@ export const shop = {
     '遇到車子突然熄火，很快就查出原因，沒多換零件。',
     '價格實在，所以一直回來做定期保養。',
   ],
-  gaId: '',
+  gaId: 'G-PBQPHSYQGW',
 } as const;
