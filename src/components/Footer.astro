@@ -1,6 +1,7 @@
 ---
 import { servicePath, shop } from '../data/shop';
 import ActionLink from './ActionLink.astro';
+import ThemeToggle from './ThemeToggle.astro';
 
 interface Props {
   showServiceLinks?: boolean;
@@ -23,6 +24,7 @@ const { showServiceLinks = false } = Astro.props;
     <div class="social">
       <ActionLink kind="facebook" />
     </div>
+    <ThemeToggle />
   </div>
 </footer>
 

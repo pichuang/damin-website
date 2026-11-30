@@ -1,0 +1,56 @@
+<div class="theme-toggle" role="group" aria-labelledby="theme-toggle-label">
+  <p id="theme-toggle-label">頁面配色</p>
+  <div class="choices">
+    <button type="button" data-theme-choice="auto" aria-pressed="true">依時間</button>
+    <button type="button" data-theme-choice="light" aria-pressed="false">淺色</button>
+    <button type="button" data-theme-choice="dark" aria-pressed="false">深色</button>
+  </div>
+</div>
+
+<style>
+  .theme-toggle {
+    display: none;
+    margin-block-start: 1.25rem;
+  }
+
+  :global([data-theme-js]) .theme-toggle {
+    display: block;
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block-start: 0.35rem;
+  }
+
+  button {
+    min-inline-size: var(--tap-target);
+    min-block-size: var(--tap-target);
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--secondary-border);
+    border-radius: 0.7rem;
+    background: var(--secondary-bg);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--secondary-hover);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  button:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  @media (forced-colors: active) {
+    button:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+</style>

@@ -1,4 +1,5 @@
 ---
+import Footer from '../../components/Footer.astro';
 import JobDetails from '../../components/JobDetails.astro';
 import { formatJobSalary, shop } from '../../data/shop';
 import Base from '../../layouts/Base.astro';
@@ -28,6 +29,7 @@ const description = `${shop.name}徵${employment.label}${job.title}，${salary}�
       <p class="back"><a href="/#jobs">回首頁徵才區</a></p>
     </div>
   </main>
+  <Footer />
 </Base>
 
 <style>

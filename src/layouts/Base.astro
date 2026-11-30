@@ -1,6 +1,8 @@
 ---
 import { shop, type FaqItem, type Service } from '../data/shop';
 import '../styles/global.css';
+import globalCss from '../styles/global.css?raw';
+import { hexToOklab, lmsToLinearSrgb, oklabToLms, readPalette } from '../styles/palette.mjs';
 
 interface Props {
   title: string;
@@ -163,6 +165,10 @@ const structuredData = isHome ? {
   ],
 } : undefined;
 const structuredDataJson = structuredData && JSON.stringify(structuredData).replace(/</g, '\\u003c');
+const readHex = readPalette(globalCss);
+const pageColors = ['day', 'twilight-light', 'twilight-dark', 'night'].map((anchor) =>
+  hexToOklab(readHex(`${anchor}-page`)).map((channel) => Number(channel.toFixed(7))));
+const themeConfig = { geo: shop.geo, dev: import.meta.env.DEV, pageColors, oklabToLms, lmsToLinearSrgb };
 ---
 
 <!doctype html>
@@ -172,6 +178,114 @@ const structuredDataJson = structuredData && JSON.stringify(structuredData).repl
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#102235" />
+    <script is:inline define:vars={{ themeConfig }}>
+    if (CSS.supports('color', 'color-mix(in oklab, white 50%, black)')) {
+      const { geo, dev, pageColors, oklabToLms, lmsToLinearSrgb } = themeConfig;
+      const root = document.documentElement;
+      const scheme = document.querySelector('meta[name="color-scheme"]');
+      const themeColor = document.querySelector('meta[name="theme-color"]');
+      const at = dev || ['localhost', '127.0.0.1'].includes(location.hostname)
+        ? Date.parse(new URLSearchParams(location.search).get('at') ?? '')
+        : NaN;
+      const readMode = () => {
+        try {
+          const value = localStorage.getItem('theme');
+          if (value === 'light' || value === 'dark') return value;
+        } catch {
+          // Storage may be blocked; use automatic mode on a new page.
+        }
+        return 'auto';
+      };
+      let mode = readMode();
+      let fade;
+
+      function solarAltitude(time) {
+        const year = new Date(time).getUTCFullYear();
+        const yearStart = Date.UTC(year, 0, 1);
+        const days = (time - yearStart) / 86400000;
+        const yearLength = (Date.UTC(year + 1, 0, 1) - yearStart) / 86400000;
+        const g = 2 * Math.PI * (days - 0.5) / yearLength;
+        const { sin, cos, PI, asin } = Math;
+        // NOAA fractional year, equation of time (minutes), and declination (radians).
+        const equation = 229.18 * (0.000075 + 0.001868 * cos(g) - 0.032077 * sin(g)
+          - 0.014615 * cos(2 * g) - 0.040849 * sin(2 * g));
+        const declination = 0.006918 - 0.399912 * cos(g) + 0.070257 * sin(g)
+          - 0.006758 * cos(2 * g) + 0.000907 * sin(2 * g)
+          - 0.002697 * cos(3 * g) + 0.00148 * sin(3 * g);
+        const rad = PI / 180;
+        const lat = geo.lat * rad;
+        const hourAngle = ((days % 1) * 360 + equation / 4 + geo.lng - 180) * rad;
+        return asin(sin(lat) * sin(declination) + cos(lat) * cos(declination) * cos(hourAngle)) / rad;
+      }
+
+      function chromeColor(phase, mix) {
+        const index = phase === 'light' ? 0 : 2;
+        const from = pageColors[index];
+        const to = pageColors[index + 1];
+        const lab = from.map((value, i) => value + (to[i] - value) * mix);
+        const dot = ([a, b, c], [x, y, z]) => a * x + b * y + c * z;
+        const lms = oklabToLms.map((row) => dot(row, lab) ** 3);
+        const rgb = lmsToLinearSrgb.map((row) => {
+          const v = Math.max(0, Math.min(1, dot(row, lms)));
+          return Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055));
+        });
+        return `#${rgb.map((value) => value.toString(16).padStart(2, '0')).join('')}`;
+      }
+
+      function syncButtons() {
+        document.querySelectorAll('button[data-theme-choice]').forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.dataset.themeChoice === mode));
+        });
+      }
+
+      function applyTheme() {
+        const altitude = solarAltitude(Number.isFinite(at) ? at : Date.now());
+        const phase = mode === 'auto' ? (altitude >= 0 ? 'light' : 'dark') : mode;
+        const weight = mode !== 'auto' ? (mode === 'light' ? 0 : 1)
+          : phase === 'light' ? 1 - altitude / 6 : -altitude / 6;
+        const mix = String(Math.max(0, Math.min(1, weight)));
+        if (root.dataset.themeJs !== undefined
+          && (root.dataset.phase !== phase || root.style.getPropertyValue('--mix') !== mix)) {
+          root.setAttribute('data-theme-transition', '');
+          clearTimeout(fade);
+          fade = setTimeout(() => root.removeAttribute('data-theme-transition'), 1550);
+        }
+        root.dataset.phase = phase;
+        root.dataset.theme = mode;
+        root.style.setProperty('--mix', mix);
+        scheme.content = phase;
+        themeColor.content = chromeColor(phase, Number(mix));
+        if (Number.isFinite(at)) root.dataset.solarAltitude = String(altitude);
+        root.setAttribute('data-theme-js', '');
+        syncButtons();
+      }
+
+      applyTheme();
+      document.addEventListener('DOMContentLoaded', syncButtons, { once: true });
+      document.addEventListener('click', ({ target }) => {
+        const next = target instanceof Element && target.closest('button[data-theme-choice]')?.dataset.themeChoice;
+        if (next !== 'auto' && next !== 'light' && next !== 'dark') return;
+        mode = next;
+        try {
+          localStorage.setItem('theme', mode);
+        } catch {
+          // Keep the manual selection in memory when it cannot be saved.
+        }
+        applyTheme();
+      });
+      window.addEventListener('storage', ({ key }) => {
+        if (key !== 'theme' && key !== null) return;
+        mode = readMode();
+        applyTheme();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) applyTheme();
+      });
+      setInterval(() => {
+        if (!document.hidden && mode === 'auto') applyTheme();
+      }, 300000);
+    }
+    </script>
     <meta name="description" content={description} />
     <title>{title}</title>
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical.href} />}

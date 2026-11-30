@@ -27,6 +27,8 @@ jobs:
         run: npm run build
       - name: 檢查 Astro 型別
         run: npx astro check
+      - name: 檢查配色對比
+        run: npm run check:contrast
       - name: 檢查禁用字樣
         run: |
           if grep -riE 'mobil|美孚' src public dist; then echo '發現禁用字樣'; exit 1; fi

@@ -73,6 +73,7 @@ public/robots.txt           允許搜尋引擎與 AI bot，指向 sitemap
 - **底部行動列**（撥打電話／導航）不可被遮住，頁尾要留出空間（含 `env(safe-area-inset-bottom)`）。
 - **效能**：維持零或極少 JS；不嵌 Google 地圖 iframe（用連結）；不用外部字型；圖片走 `astro:assets`。Lighthouse 手機版四項目標 ≥ 95、CLS ≈ 0。
 - **無障礙**：文字對比 WCAG AA。`prefers-reduced-motion: reduce`（iOS「減少動態效果」、Android「移除動畫」）時：插畫只保留幅度 3px、24 秒一圈的極慢漂移，並停用感應器視差（使用者 2026-11-29 決定的折衷做法）。
+- **深淺色**：依嘉義太陽高度 `h` 混合四組色票：`day`（`h ≥ 6°`）、`twilight-light`（`0° ≤ h < 6°`）、`twilight-dark`（`−6° ≤ h < 0°`）、`night`（`h < −6°`）。只在同為淺色或同為深色的色票間混色。頁尾可選「依時間」、「淺色」或「深色」，偏好儲存在 `localStorage` 的 `theme`。停用 JavaScript 時跟隨系統配色；減少動態效果時停用配色轉場。新增或修改色票後，執行 `npm run check:contrast`。
 - **追蹤**：所有撥號／導航／Facebook 連結都要有 `data-track`（call／map／facebook）與位置屬性，GA4 事件名 `click_call`、`click_map`、`click_facebook`。
 - **結構化資料**：JSON-LD 必須是合法 JSON；FAQPage 內容要和頁面上可見 FAQ 完全一致。
 - 遵循 Chrome Modern Web Guidance（已安裝為 Claude Code／Copilot CLI plugin：`modern-web-guidance@googlechrome`）。

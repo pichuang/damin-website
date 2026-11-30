@@ -1,21 +1,68 @@
 :root {
   color-scheme: light dark;
-  --page: #f5f7fa;
-  --surface: #fff;
-  --tint: #eaf1f7;
-  --text: #122639;
-  --muted: #46596b;
-  --border: #cbd5df;
-  --accent-text: #963907;
-  --focus: #175a9f;
+
+  --day-page: #f5f7fa;
+  --day-surface: #ffffff;
+  --day-tint: #eaf1f7;
+  --day-text: #122639;
+  --day-muted: #46596b;
+  --day-border: #cbd5df;
+  --day-accent-text: #963907;
+  --day-focus: #175a9f;
+  --day-secondary-border: #526b83;
+  --day-secondary-hover: #e3edf6;
+
+  --twilight-light-page: #fff3dc;
+  --twilight-light-surface: #fffaf0;
+  --twilight-light-tint: #f8e6c6;
+  --twilight-light-text: #382614;
+  --twilight-light-muted: #634b36;
+  --twilight-light-border: #dec7aa;
+  --twilight-light-accent-text: #8e3b0d;
+  --twilight-light-focus: #854907;
+  --twilight-light-secondary-border: #805d3c;
+  --twilight-light-secondary-hover: #f7e7cd;
+
+  --twilight-dark-page: #202239;
+  --twilight-dark-surface: #2b2d49;
+  --twilight-dark-tint: #242741;
+  --twilight-dark-text: #f5f2ff;
+  --twilight-dark-muted: #c9c7e4;
+  --twilight-dark-border: #4e5275;
+  --twilight-dark-accent-text: #ffc08c;
+  --twilight-dark-focus: #c5c6ff;
+  --twilight-dark-secondary-border: #979ac6;
+  --twilight-dark-secondary-hover: #3a3e62;
+
+  --night-page: #0b1520;
+  --night-surface: #142537;
+  --night-tint: #102235;
+  --night-text: #f4f7fb;
+  --night-muted: #becbd9;
+  --night-border: #354b64;
+  --night-accent-text: #ffb068;
+  --night-focus: #a7d7ff;
+  --night-secondary-border: #839ab0;
+  --night-secondary-hover: #1d344c;
+
   --navy: #102235;
+  /* The primary CTA has identical colors at all four anchors, including on navy. */
   --primary-bg: #ffad66;
   --primary-text: var(--navy);
   --primary-border: #8d3c0e;
   --primary-hover: #ffc38d;
+
+  --page: var(--day-page);
+  --surface: var(--day-surface);
+  --tint: var(--day-tint);
+  --text: var(--day-text);
+  --muted: var(--day-muted);
+  --border: var(--day-border);
+  --accent-text: var(--day-accent-text);
+  --focus: var(--day-focus);
   --secondary-bg: var(--surface);
-  --secondary-border: #526b83;
-  --secondary-hover: #e3edf6;
+  --secondary-border: var(--day-secondary-border);
+  --secondary-hover: var(--day-secondary-hover);
 
   --gutter: clamp(1rem, 3.5vw, 2rem);
   --tap-target: max(48px, 3rem);
@@ -29,16 +76,62 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #0b1520;
-    --surface: #142537;
-    --tint: #102235;
-    --text: #f4f7fb;
-    --muted: #becbd9;
-    --border: #354b64;
-    --accent-text: #ffb068;
-    --focus: #a7d7ff;
-    --secondary-border: #839ab0;
-    --secondary-hover: #1d344c;
+    --page: var(--night-page);
+    --surface: var(--night-surface);
+    --tint: var(--night-tint);
+    --text: var(--night-text);
+    --muted: var(--night-muted);
+    --border: var(--night-border);
+    --accent-text: var(--night-accent-text);
+    --focus: var(--night-focus);
+    --secondary-border: var(--night-secondary-border);
+    --secondary-hover: var(--night-secondary-hover);
+  }
+}
+
+@property --mix {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+:root[data-theme-js] {
+  --from-weight: calc((1 - var(--mix)) * 100%);
+}
+
+:root[data-theme-js][data-phase='light'] {
+  color-scheme: light;
+  --page: color-mix(in oklab, var(--day-page) var(--from-weight), var(--twilight-light-page));
+  --surface: color-mix(in oklab, var(--day-surface) var(--from-weight), var(--twilight-light-surface));
+  --tint: color-mix(in oklab, var(--day-tint) var(--from-weight), var(--twilight-light-tint));
+  --text: color-mix(in oklab, var(--day-text) var(--from-weight), var(--twilight-light-text));
+  --muted: color-mix(in oklab, var(--day-muted) var(--from-weight), var(--twilight-light-muted));
+  --border: color-mix(in oklab, var(--day-border) var(--from-weight), var(--twilight-light-border));
+  --accent-text: color-mix(in oklab, var(--day-accent-text) var(--from-weight), var(--twilight-light-accent-text));
+  --focus: color-mix(in oklab, var(--day-focus) var(--from-weight), var(--twilight-light-focus));
+  --secondary-border: color-mix(in oklab, var(--day-secondary-border) var(--from-weight), var(--twilight-light-secondary-border));
+  --secondary-hover: color-mix(in oklab, var(--day-secondary-hover) var(--from-weight), var(--twilight-light-secondary-hover));
+}
+
+:root[data-theme-js][data-phase='dark'] {
+  color-scheme: dark;
+  --page: color-mix(in oklab, var(--twilight-dark-page) var(--from-weight), var(--night-page));
+  --surface: color-mix(in oklab, var(--twilight-dark-surface) var(--from-weight), var(--night-surface));
+  --tint: color-mix(in oklab, var(--twilight-dark-tint) var(--from-weight), var(--night-tint));
+  --text: color-mix(in oklab, var(--twilight-dark-text) var(--from-weight), var(--night-text));
+  --muted: color-mix(in oklab, var(--twilight-dark-muted) var(--from-weight), var(--night-muted));
+  --border: color-mix(in oklab, var(--twilight-dark-border) var(--from-weight), var(--night-border));
+  --accent-text: color-mix(in oklab, var(--twilight-dark-accent-text) var(--from-weight), var(--night-accent-text));
+  --focus: color-mix(in oklab, var(--twilight-dark-focus) var(--from-weight), var(--night-focus));
+  --secondary-border: color-mix(in oklab, var(--twilight-dark-secondary-border) var(--from-weight), var(--night-secondary-border));
+  --secondary-hover: color-mix(in oklab, var(--twilight-dark-secondary-hover) var(--from-weight), var(--night-secondary-hover));
+}
+
+@layer theme-transition {
+  @media (prefers-reduced-motion: no-preference) {
+    :root[data-theme-transition] :where(body, body *:not(.on-navy, .on-navy *)) {
+      transition: background-color 1.5s, color 1.5s, border-color 1.5s;
+    }
   }
 }
 
