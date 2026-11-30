@@ -37,9 +37,9 @@ npm run preview
 
 ## 更換首頁主圖
 
-[`Hero.astro`](src/components/Hero.astro) 使用裁切後的 `src/assets/storefront-signs.webp` 作為首屏背景，建置時產生不同尺寸的 AVIF、WebP 及 JPEG。原始照片 `src/assets/storefront.webp` 保留但不發布；前景的汽車插畫由 `HeroMedia.astro` 提供。
+[`Hero.astro`](src/components/Hero.astro) 使用裁切後的 `src/assets/storefront-signs.webp` 作為首屏背景，建置時產生不同尺寸的 AVIF、WebP 及 JPEG。舊的原始照片 `src/assets/storefront.webp` 已刪除；前景的汽車插畫由 `HeroMedia.astro` 提供。
 
-更換照片時，請一併檢查裁切後的招牌，以及 `public/og-image.png`（1200 × 630）的社群分享圖。
+更換照片時，請將新圖放入 `src/assets/`，更新 `Hero.astro` 的圖片匯入路徑，並一併檢查裁切後的招牌與 `public/og-image.png`（1200 × 630）的社群分享圖。
 
 ## 部署
 

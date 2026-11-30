@@ -1,0 +1,35 @@
+name: 檢查網站品質
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取出原始碼
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: 設定 Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - name: 安裝相依套件
+        run: npm ci
+      - name: 建置網站
+        run: npm run build
+      - name: 檢查 Astro 型別
+        run: npx astro check
+      - name: 檢查禁用字樣
+        run: |
+          if grep -riE 'mobil|美孚' src public dist; then echo '發現禁用字樣'; exit 1; fi
+      - name: 檢查舊子路徑
+        run: |
+          if grep -r 'damin-website' dist; then exit 1; fi

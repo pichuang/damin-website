@@ -1,0 +1,13 @@
+{
+  "name": "大銘汽車修護廠",
+  "short_name": "大銘汽車",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "theme_color": "#102235",
+  "background_color": "#102235",
+  "display": "browser",
+  "lang": "zh-Hant-TW",
+  "start_url": "/"
+}
