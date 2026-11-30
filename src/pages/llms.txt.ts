@@ -31,7 +31,7 @@ export const GET: APIRoute = ({ site }) => {
 
 預約請來電：${shop.phone.display}。
 
-營業時間：${hours}。${shop.hours.note}。
+營業時間：${hours}。${shop.hours.note}。${shop.hours.closures.summary}。
 
 ### 創立與設備
 

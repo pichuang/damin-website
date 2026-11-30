@@ -30,6 +30,12 @@ import ActionLink from './ActionLink.astro';
           </tbody>
         </table>
         <p class="note" id="hours-note">{shop.hours.note}</p>
+        <div class="closures">
+          <h3>{shop.hours.closures.label}</h3>
+          <ul role="list">
+            {shop.hours.closures.dates.map(({ date, text }) => <li><time datetime={date}>{text}</time></li>)}
+          </ul>
+        </div>
       </div>
       <div class="card">
         <h3>店家地址</h3>
@@ -127,6 +133,28 @@ import ActionLink from './ActionLink.astro';
   .note {
     margin-block-start: 0.75rem;
     color: var(--accent-text);
+    font-weight: 650;
+  }
+
+  .closures h3 {
+    margin-block: 1rem 0.5rem;
+    font-size: 1.05rem;
+  }
+
+  .closures ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .closures li {
+    padding: 0.2rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
     font-weight: 650;
   }
 

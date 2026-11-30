@@ -18,6 +18,20 @@ const repairPolicy = '會先檢查車況，說明維修項目和費用，等你�
 const foundedDate = '1989-06';
 const [foundedYear, foundedMonth] = foundedDate.split('-');
 
+const weekdayLabels = '日一二三四五六';
+
+// 每月休假日：依店家公告更新，換月時整組替換。
+const monthlyClosures = {
+  label: '12 月休假日',
+  dates: ['2026-12-05', '2026-12-06', '2026-12-13', '2026-12-19', '2026-12-20', '2026-12-27'],
+};
+
+function formatClosureDate(date: string) {
+  const [year, month, day] = date.split('-').map(Number);
+  const weekday = weekdayLabels[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
+  return `${month}/${day}（${weekday}）`;
+}
+
 function serviceMetaDescription(details: string) {
   return `${shopName}位於${addressRegion}${addressLocality}${streetName}，${details}。預約電話：${phoneDisplay}。`;
 }
@@ -288,6 +302,11 @@ export const shop = {
       { days: '週日', dayOfWeek: ['Sunday'], times: null },
     ],
     note: saturdayNote,
+    closures: {
+      label: monthlyClosures.label,
+      dates: monthlyClosures.dates.map((date) => ({ date, text: formatClosureDate(date) })),
+      summary: `${monthlyClosures.label}：${monthlyClosures.dates.map(formatClosureDate).join('、')}`,
+    },
   },
   jobs: [
     { slug: 'assistant-technician', title: '半技師', minSalary: 39000 },
