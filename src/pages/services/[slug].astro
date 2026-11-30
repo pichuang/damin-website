@@ -1,0 +1,179 @@
+---
+import ActionLink from '../../components/ActionLink.astro';
+import Faq from '../../components/Faq.astro';
+import Footer from '../../components/Footer.astro';
+import Gallery from '../../components/Gallery.astro';
+import StickyActions from '../../components/StickyActions.astro';
+import { servicePath, shop, type Service } from '../../data/shop';
+import Base from '../../layouts/Base.astro';
+
+export function getStaticPaths() {
+  return shop.services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+}
+
+interface Props {
+  service: Service;
+}
+
+const { service } = Astro.props;
+const photos = shop.gallery.filter((photo) => photo.service === service.slug);
+const otherServices = shop.services.filter(({ slug }) => slug !== service.slug);
+const hours = shop.hours.rows
+  .map(({ days, times }) => times ? `${days} ${times.opens}–${times.closes}` : `${days}公休`)
+  .join('；');
+---
+
+<Base title={service.seoTitle} description={service.metaDescription} {service}>
+  <main>
+    <div class="frame overview">
+      <nav class="breadcrumbs" aria-label="網站路徑">
+        <ol role="list">
+          <li><a href="/">首頁</a></li>
+          <li><a href={servicePath(service.slug)} aria-current="page">{service.title}</a></li>
+        </ol>
+      </nav>
+      <header class="intro">
+        <h1>{service.heading}</h1>
+        <p>{service.intro}</p>
+      </header>
+      <section class="details" aria-labelledby="symptoms-heading">
+        <h2 id="symptoms-heading">常見症狀與需求</h2>
+        <ul>
+          {service.symptoms.map((symptom) => <li>{symptom}</li>)}
+        </ul>
+      </section>
+      <section class="details" aria-labelledby="repair-heading">
+        <h2 id="repair-heading">維修流程</h2>
+        <p>{shop.repairPolicy}</p>
+      </section>
+    </div>
+    {photos.length > 0 && <Gallery {photos} />}
+    <Faq items={service.faq} />
+    <div class="frame service-end">
+      <section class="card contact" data-location={`service_${service.slug}`} aria-labelledby="contact-heading">
+        <h2 id="contact-heading">來電預約或導航到店</h2>
+        <div class="actions">
+          <ActionLink kind="call" />
+          <ActionLink kind="map" />
+        </div>
+      </section>
+      <nav aria-labelledby="other-services-heading">
+        <h2 id="other-services-heading">其他服務</h2>
+        <ul class="related-links" role="list">
+          {otherServices.map(({ slug, title }) => <li><a href={servicePath(slug)}>{title}</a></li>)}
+        </ul>
+      </nav>
+      <section class="visit" aria-labelledby="visit-heading">
+        <h2 id="visit-heading">營業時間與地址</h2>
+        <address>{shop.address}</address>
+        <p>{hours}</p>
+        <p>{shop.hours.note}。</p>
+      </section>
+    </div>
+  </main>
+  <Footer />
+  <StickyActions />
+</Base>
+
+<style>
+  .overview {
+    padding-block: max(0.75rem, env(safe-area-inset-top, 0px)) clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .breadcrumbs ol,
+  .related-links,
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .breadcrumbs ol,
+  .related-links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .breadcrumbs li + li::before {
+    content: '›';
+    content: '›' / '';
+    margin-inline-end: 0.5rem;
+  }
+
+  .breadcrumbs a,
+  .related-links a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--tap-target);
+    min-inline-size: var(--tap-target);
+    color: var(--text);
+    text-underline-offset: 0.18em;
+  }
+
+  .breadcrumbs [aria-current="page"] {
+    font-weight: 700;
+  }
+
+  .intro {
+    margin-block-start: 0.75rem;
+  }
+
+  h1 {
+    font-size: clamp(1.85rem, 1.45rem + 2.5vw, 3.25rem);
+    line-height: 1.2;
+  }
+
+  .intro p,
+  .details p,
+  .visit address {
+    margin-block-start: 0.65rem;
+    color: var(--muted);
+  }
+
+  .intro p {
+    max-inline-size: 42rem;
+    font-size: 1.125rem;
+  }
+
+  .details {
+    margin-block-start: 2rem;
+  }
+
+  .details ul {
+    margin-block: 0.65rem 0;
+    padding-inline-start: 1.5rem;
+  }
+
+  .details li + li {
+    margin-block-start: 0.25rem;
+  }
+
+  .service-end {
+    display: grid;
+    gap: 2rem;
+    padding-block-end: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .actions {
+    margin-block-start: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .actions :global(.action-link) {
+    padding-inline: 0.65rem;
+  }
+
+  .related-links {
+    column-gap: 1rem;
+  }
+
+  .visit address {
+    font-style: normal;
+  }
+
+  .visit p {
+    color: var(--muted);
+  }
+</style>

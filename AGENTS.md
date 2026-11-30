@@ -40,14 +40,16 @@
 ## 3. 專案結構
 
 ```
-src/data/shop.ts            店家資料（唯一來源）＋ gaId、jobs、faq、serviceArea
-src/layouts/Base.astro      <head>、GA4、JSON-LD（@graph：AutoRepair、WebSite、WebPage、FAQPage、JobPosting）
+src/data/shop.ts            店家資料（唯一來源）＋ gaId、jobs、faq、serviceArea、services、gallery（照片檔名、替代文字、圖說、服務 slug）
+src/layouts/Base.astro      <head>、GA4、JSON-LD（首頁、職缺頁、服務頁）
 src/pages/index.astro       首頁組裝
 src/pages/404.astro         404（舊 WordPress 網址會被 Google 爬到）
 src/pages/jobs/[slug].astro 各職缺獨立頁（JobPosting 需要獨立網址），資料來自 shop.ts 的 jobs
+src/pages/services/[slug].astro 服務頁（Service、BreadcrumbList、FAQPage），依 services 產生路徑、依 gallery 的服務 slug 篩選照片
 src/pages/llms.txt.ts       由 shop.ts 產生 /llms.txt（給 AI 搜尋讀）
-src/components/             Hero、HeroMedia（插畫視差＋待機動畫）、Services、WhyUs、Reviews、Faq、HoursLocation、Footer、StickyActions（手機底部行動列）、JobDetails、頁首徵才公告列
+src/components/             Hero、HeroMedia（插畫視差＋待機動畫）、Services、Gallery、Icon、WhyUs、Reviews、Faq、HoursLocation、Footer、StickyActions（手機底部行動列）、JobDetails、頁首徵才公告列
 src/assets/storefront-signs.webp 首屏店面照片（已裁掉 Mobil 1 招牌；astro:assets 產生 AVIF/WebP）
+src/assets/work/            已遮蔽個資的施工照片，由 gallery 指定首頁和各服務頁顯示的照片
 public/CNAME                da-min.tw
 public/robots.txt           允許搜尋引擎與 AI bot，指向 sitemap
 .github/workflows/deploy.yml push 到 main 自動部署 GitHub Pages
@@ -58,6 +60,7 @@ public/robots.txt           允許搜尋引擎與 AI bot，指向 sitemap
 | 需求 | 改哪裡 |
 |---|---|
 | 改電話／地址／營業時間／服務／FAQ／徵才 | 只改 `src/data/shop.ts`，其他地方會自動跟著變 |
+| 改服務頁文案／新增服務 | 改 `src/data/shop.ts` 的 `services`，標題、描述、症狀與 FAQ 都從這裡讀取。新增服務請給不重複的 `slug`，並確認圖示與 FAQ（不得與首頁或其他服務頁重複）。配照片時更新 `gallery` 的服務 `slug` |
 | 職缺補滿要下架 | `shop.ts` 的 `jobs` 清空（頁首公告列、徵才區塊、/jobs/ 頁、JobPosting 會一起消失）；未下架但超過 `validThrough`（目前 2027-02-28）要延長 |
 | 換 GA4 ID | `shop.ts` 的 `gaId`（目前 `G-PBQPHSYQGW`；空字串＝完全不載入 GA） |
 | 換首屏照片 | 放到 `src/assets/`，在 Hero 元件引用；保留 `fetchpriority="high"`、寬高；用 `object-position` 調整取景 |
@@ -118,6 +121,7 @@ npm run preview                          # 用瀏覽器切 375×812 實際看過
 ## 10. 進行中（分支 `feat/photos-seo`，2026-11-30）
 
 - 已完成：PR 檢查 workflow `.github/workflows/check.yml`（build、astro check、禁字、舊子路徑）、apple-touch-icon 與 `site.webmanifest`。
-- 進行中：施工照片修圖（`src/assets/work/`）。
-- 待做：首頁「施工實錄」區（不做燈箱）、服務圖示改 SVG、`shop.services` 加入上述新增服務；每項服務獨立頁 `/services/[slug]`（Service、BreadcrumbList、FAQPage JSON-LD），文案初稿需店家確認。
+- M3 已完成：首頁施工實錄（無燈箱）、SVG 服務圖示與 8 項服務資料。
+- M4 已完成：8 個服務頁、首頁內部連結、服務頁結構化資料與 `/llms.txt` 服務連結。
+- 待店家確認：8 個服務頁的文案初稿，包含輪胎頁的 TPMS 設定與更換、引擎頁的 BMW 與賓士等歐系車說明。
 - 尚未 push、尚未上線。

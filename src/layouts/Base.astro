@@ -1,5 +1,5 @@
 ---
-import { shop } from '../data/shop';
+import { shop, type FaqItem, type Service } from '../data/shop';
 import '../styles/global.css';
 
 interface Props {
@@ -8,6 +8,7 @@ interface Props {
   isHome?: boolean;
   noindex?: boolean;
   job?: (typeof shop.jobs)[number];
+  service?: Service;
 }
 
 interface AreaPlace {
@@ -16,7 +17,7 @@ interface AreaPlace {
   containedInPlace?: AreaPlace;
 }
 
-const { title, description, isHome = false, noindex = false, job } = Astro.props;
+const { title, description, isHome = false, noindex = false, job, service } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const socialImage = new URL(`${base}/og-image.png`, canonical).href;
@@ -32,6 +33,20 @@ const business = { '@id': new URL('/#business', canonical).href };
 const website = { '@id': new URL('#website', canonical).href };
 const webpage = { '@id': new URL('#webpage', canonical).href };
 const faq = { '@id': new URL('#faq', canonical).href };
+const areaServed = shop.serviceArea.flatMap<AreaPlace>((area) => {
+  const region = { '@type': area.type, name: area.name };
+  return 'label' in area ? area.localities.map((name) => ({
+    '@type': 'AdministrativeArea',
+    name,
+    containedInPlace: region,
+  })) : [region];
+});
+const faqQuestions = (items: readonly FaqItem[]) => items.map(({ question, answer }) => ({
+  '@type': 'Question',
+  name: question,
+  acceptedAnswer: { '@type': 'Answer', text: answer },
+}));
+
 const structuredData = isHome ? {
   '@context': 'https://schema.org',
   '@graph': [
@@ -58,14 +73,7 @@ const structuredData = isHome ? {
         dayOfWeek: dayOfWeek.map((day) => `https://schema.org/${day}`),
         ...times,
       }] : []),
-      areaServed: shop.serviceArea.flatMap<AreaPlace>((area) => {
-        const region = { '@type': area.type, name: area.name };
-        return 'label' in area ? area.localities.map((name) => ({
-          '@type': 'AdministrativeArea',
-          name,
-          containedInPlace: region,
-        })) : [region];
-      }),
+      areaServed,
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
         name: '維修與保養服務',
@@ -105,11 +113,7 @@ const structuredData = isHome ? {
       '@type': 'FAQPage',
       url: faq['@id'],
       isPartOf: webpage,
-      mainEntity: shop.faq.map(({ question, answer }) => ({
-        '@type': 'Question',
-        name: question,
-        acceptedAnswer: { '@type': 'Answer', text: answer },
-      })),
+      mainEntity: faqQuestions(shop.faq),
     },
   ],
 } : job ? {
@@ -131,6 +135,32 @@ const structuredData = isHome ? {
     value: { '@type': 'QuantitativeValue', minValue: job.minSalary, unitText: 'MONTH' },
   },
   directApply: false,
+} : service ? {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service',
+      name: service.heading,
+      description: service.intro,
+      serviceType: service.title,
+      provider: business,
+      areaServed,
+      url: canonical.href,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: '首頁', item: new URL('/', canonical).href },
+        { '@type': 'ListItem', position: 2, name: service.title, item: canonical.href },
+      ],
+    },
+    {
+      ...faq,
+      '@type': 'FAQPage',
+      url: faq['@id'],
+      mainEntity: faqQuestions(service.faq),
+    },
+  ],
 } : undefined;
 const structuredDataJson = structuredData && JSON.stringify(structuredData).replace(/</g, '\\u003c');
 ---

@@ -1,5 +1,11 @@
 ---
-import { shop } from '../data/shop';
+import { shop, type FaqItem } from '../data/shop';
+
+interface Props {
+  items?: readonly FaqItem[];
+}
+
+const { items = shop.faq } = Astro.props;
 ---
 
 <section class="section" id="faq" aria-labelledby="faq-heading">
@@ -8,7 +14,7 @@ import { shop } from '../data/shop';
       <h2 id="faq-heading">常見問題</h2>
     </div>
     <div class="faq-list">
-      {shop.faq.map(({ question, answer }) => (
+      {items.map(({ question, answer }) => (
         <details>
           <summary>{question}</summary>
           <p>{answer}</p>

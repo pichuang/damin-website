@@ -1,5 +1,5 @@
 ---
-import { shop } from '../data/shop';
+import { servicePath, shop } from '../data/shop';
 import Icon from './Icon.astro';
 ---
 
@@ -10,11 +10,13 @@ import Icon from './Icon.astro';
       <p>{shop.serviceSummary}</p>
     </div>
     <ul class="card-grid" role="list">
-      {shop.services.map(({ title, description, icon }) => (
-        <li class="card">
-          <span class="icon"><Icon name={icon} /></span>
-          <h3>{title}</h3>
-          <p>{description}</p>
+      {shop.services.map(({ slug, title, description, icon }) => (
+        <li>
+          <a class="card service-card" href={servicePath(slug)} aria-labelledby={`service-${slug}`}>
+            <span class="icon"><Icon name={icon} /></span>
+            <h3 id={`service-${slug}`}>{title}</h3>
+            <p>{description}</p>
+          </a>
         </li>
       ))}
     </ul>
@@ -36,6 +38,24 @@ import Icon from './Icon.astro';
     .card-grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
+  }
+
+  .service-card {
+    display: block;
+    box-sizing: border-box;
+    block-size: 100%;
+    min-block-size: var(--tap-target);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .service-card h3 {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  .service-card:hover h3 {
+    color: var(--accent-text);
   }
 
   .icon {

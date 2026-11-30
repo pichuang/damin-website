@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { formatJobSalary, shop } from '../data/shop';
+import { formatJobSalary, servicePath, shop } from '../data/shop';
 
 export const prerender = true;
 
@@ -10,7 +10,7 @@ export const GET: APIRoute = ({ site }) => {
     .map(({ days, times }) => times ? `${days} ${times.opens}–${times.closes}` : `${days}公休`)
     .join('；');
   const services = shop.services
-    .map(({ title, description }) => `- ${title}：${description}`)
+    .map(({ slug, title, description }) => `- ${title}：${description}（[服務頁](${new URL(servicePath(slug), site).href})）`)
     .join('\n');
   const areas = shop.serviceArea
     .map((area) => {
