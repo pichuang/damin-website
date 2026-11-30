@@ -1,0 +1,33 @@
+---
+import type { ServiceSlug } from '../data/shop';
+
+interface Props {
+  name: ServiceSlug;
+}
+
+const paths: Record<ServiceSlug, string> = {
+  electrical: 'M13 2 4 14h7l-1 8 10-12h-8z',
+  engine: 'M3 9h3l3-3h7l2 3h3v9h-5l-2 2H8l-3-3H3zM9 3h6m-3 0v3M3 13H1',
+  aircon: 'M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3m-6 16 3-3 3 3M3.5 10.5l4-1-1-4m14 8-4 1 1 4M3.5 13.5l4 1-1 4m14-8-4-1 1-4',
+  chassis: 'M9 3h6m-3 0v4M8 7h8l-8 3.3h8l-8 3.4h8L8 17h8m-4 0v4m-3 0h6',
+  transmission: 'M6 5v14m6-14v14m6-14v7H6',
+  'hybrid-battery': 'M9 5V3h6v2M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM13 8l-3 5h4l-3 5',
+  'oil-service': 'M12 3c-2.7 4.1-6.5 7.5-6.5 11.5a6.5 6.5 0 0 0 13 0c0-4-3.8-7.4-6.5-11.5zM9 15a3 3 0 0 0 3 3',
+  tires: 'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0-5v2m0 16v2M2 12h2m16 0h2',
+};
+const { name } = Astro.props;
+---
+
+<svg
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.75"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <path d={paths[name]} />
+</svg>

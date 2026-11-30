@@ -16,6 +16,69 @@ const repairPolicy = '會先檢查車況，說明維修項目和費用，等你�
 const foundedDate = '1989-06';
 const [foundedYear, foundedMonth] = foundedDate.split('-');
 
+const services = [
+  {
+    slug: 'electrical',
+    title: '電機',
+    description: '充電系統、感知器、中控鎖等電系檢修，含發電機與啟動馬達維修',
+    icon: 'electrical',
+  },
+  {
+    slug: 'engine',
+    title: '引擎',
+    description: '引擎抖動熄火、漏油處理、引擎大修整理、引擎異音檢修',
+    icon: 'engine',
+  },
+  {
+    slug: 'aircon',
+    title: '冷氣',
+    description: '冷氣不冷、冷媒補充、冷氣管路清洗、壓縮機等空調系統維修',
+    topics: ['冷氣管路清洗'],
+    icon: 'aircon',
+  },
+  {
+    slug: 'chassis',
+    title: '底盤',
+    description: '懸吊、三角架、避震器、轉向系統檢修',
+    icon: 'chassis',
+  },
+  {
+    slug: 'transmission',
+    title: '變速箱',
+    description: '變速箱油更換，以及閥體、油底殼等變速箱檢修',
+    icon: 'transmission',
+  },
+  {
+    slug: 'hybrid-battery',
+    title: '油電車電池',
+    description: '油電混合車高壓電池組檢測與模組維修',
+    icon: 'hybrid-battery',
+  },
+  {
+    slug: 'oil-service',
+    title: '機油保養',
+    description: '機油更換與定期保養，以及煞車油、變速箱油等定期保養',
+    topics: ['煞車油保養', '變速箱油保養'],
+    icon: 'oil-service',
+  },
+  {
+    slug: 'tires',
+    title: '米其林輪胎',
+    description: '輪胎更換、3D 四輪定位、胎壓偵測器（TPMS）設定與更換',
+    topics: ['胎壓偵測器（TPMS）'],
+    icon: 'tires',
+  },
+] as const;
+
+export type ServiceSlug = (typeof services)[number]['slug'];
+
+interface GalleryPhoto {
+  file: `${string}.webp`;
+  alt: string;
+  caption: string;
+  service: ServiceSlug;
+}
+
 export function formatJobSalary(minSalary: number) {
   return `月薪 ${salaryFormat.format(minSalary)} 元起`;
 }
@@ -28,7 +91,7 @@ export const shop = {
   equipment: ['CARSTAR 電腦診斷儀', '德國 HOFMANN 3D 四輪定位設備'],
   tagline: '嘉義在地汽車保養維修・收費透明・老闆內行',
   signage: '米其林輪胎服務中心・嘉義在地汽車維修',
-  serviceSummary: '汽車冷氣、電機、引擎與底盤維修，以及機油保養與米其林輪胎服務',
+  serviceSummary: '汽車冷氣、電機、引擎、底盤、變速箱與油電車電池檢修，以及機油保養與米其林輪胎服務',
   address: `${postalCode}${addressRegion}${addressLocality}${postalAddress.streetAddress}`,
   postalAddress,
   plusCode: 'FC6M+6G',
@@ -104,26 +167,133 @@ export const shop = {
   rating: 4.6,
   reviewCount: 84,
   repairPolicy,
-  services: [
-    { title: '電機', description: '充電系統、感知器、中控鎖等電系檢修，含發電機與啟動馬達維修', icon: '⚡' },
-    { title: '引擎', description: '引擎抖動熄火、漏油處理、引擎大修整理、引擎異音檢修', icon: '🔧' },
+  services,
+  galleryNote: '實際施工照片，車牌與個資已遮蔽',
+  gallery: [
     {
-      title: '冷氣',
-      description: '冷氣不冷、冷媒補充、冷氣管路清洗、壓縮機等空調系統維修',
-      topics: ['冷氣管路清洗'],
-      icon: '❄️',
+      file: 'craft-flywheel.webp',
+      alt: '技師正在處理已拆下的飛輪',
+      caption: '技師現場處理拆下的飛輪',
+      service: 'engine',
     },
-    { title: '底盤', description: '懸吊、三角架、避震器、轉向系統檢修', icon: '🚘' },
     {
-      title: '機油保養',
-      description: '機油更換與定期保養，以及煞車油、變速箱油等定期保養',
-      topics: ['煞車油保養', '變速箱油保養'],
-      icon: '🛢️',
+      file: 'aircon-service.webp',
+      alt: '汽車冷氣系統的壓力檢測與冷媒作業現場',
+      caption: '冷氣系統壓力檢測與冷媒作業',
+      service: 'aircon',
     },
-    { title: '米其林輪胎', description: '輪胎更換、3D 四輪定位', icon: '🛞' },
-  ],
+    {
+      file: 'tire-alignment.webp',
+      alt: '汽車進行 3D 四輪定位',
+      caption: '3D 四輪定位',
+      service: 'tires',
+    },
+    {
+      file: 'chassis-engine-mounts.webp',
+      alt: '引擎腳更換作業的零件',
+      caption: '引擎腳更換',
+      service: 'chassis',
+    },
+    {
+      file: 'transmission-valve-body.webp',
+      alt: '檢修中的變速箱閥體',
+      caption: '變速箱閥體檢修',
+      service: 'transmission',
+    },
+    {
+      file: 'hybrid-battery-modules.webp',
+      alt: '檢測中的油電車電池模組',
+      caption: '油電車電池模組檢測',
+      service: 'hybrid-battery',
+    },
+    {
+      file: 'electrical-battery-test.webp',
+      alt: '汽車電瓶的電壓檢測作業',
+      caption: '電瓶電壓檢測',
+      service: 'electrical',
+    },
+    {
+      file: 'maintenance-oil-fill.webp',
+      alt: '正在加注機油的車輛',
+      caption: '加注機油',
+      service: 'oil-service',
+    },
+    {
+      file: 'engine-cylinder-head.webp',
+      alt: '拆解整理中的汽缸頭',
+      caption: '汽缸頭拆解整理',
+      service: 'engine',
+    },
+    {
+      file: 'tpms-tool.webp',
+      alt: '用於設定胎壓偵測器的工具',
+      caption: '胎壓偵測器設定',
+      service: 'tires',
+    },
+    {
+      file: 'transmission-oil-pan.webp',
+      alt: '清潔作業中的變速箱油底殼',
+      caption: '變速箱油底殼清潔',
+      service: 'transmission',
+    },
+    {
+      file: 'hybrid-battery-repair.webp',
+      alt: '維修中的電池模組',
+      caption: '電池模組維修',
+      service: 'hybrid-battery',
+    },
+    {
+      file: 'engine-valve-carbon.webp',
+      alt: '檢查汽門上的積碳',
+      caption: '汽門積碳檢查',
+      service: 'engine',
+    },
+    {
+      file: 'engine-fuel-injectors.webp',
+      alt: '拆下檢查的噴油嘴',
+      caption: '噴油嘴拆檢',
+      service: 'engine',
+    },
+    {
+      file: 'engine-camshaft-timing.webp',
+      alt: '作業中的凸輪軸與正時鏈條',
+      caption: '凸輪軸與正時鏈條作業',
+      service: 'engine',
+    },
+    {
+      file: 'chassis-bilstein-shock.webp',
+      alt: '更換避震器使用的零件',
+      caption: '避震器零件更換',
+      service: 'chassis',
+    },
+    {
+      file: 'transmission-fluid-drain.webp',
+      alt: '正在排出的舊變速箱油',
+      caption: '排放舊變速箱油',
+      service: 'transmission',
+    },
+    {
+      file: 'tpms-dashboard.webp',
+      alt: '儀表板上正常的胎壓偵測系統顯示',
+      caption: '胎壓偵測系統顯示正常',
+      service: 'tires',
+    },
+    {
+      file: 'electrical-throttle-gear.webp',
+      alt: '維修中的節氣門齒輪',
+      caption: '節氣門齒輪維修',
+      service: 'electrical',
+    },
+    {
+      file: 'maintenance-oil-filter.webp',
+      alt: '準備更換的機油與機油芯',
+      caption: '機油與機油芯準備更換',
+      service: 'oil-service',
+    },
+  ] satisfies readonly GalleryPhoto[],
   highlights: [
     '老闆與技師熟悉各類車況',
+    '熟悉 BMW、賓士等歐系車',
     '收費合理，維修項目與費用說明清楚',
     '先找出問題，不亂換零件',
     '場地寬敞',

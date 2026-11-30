@@ -43,6 +43,10 @@ ${shop.history}。
 
 ${services}
 
+### 施工實錄
+
+${shop.galleryNote}。可至[首頁施工實錄](${new URL('/#work', site).href})查看。
+
 ### 服務地區
 
 ${areas}
