@@ -107,6 +107,7 @@ npm run preview                          # 用瀏覽器切 375×812 實際看過
 | Google Search Console | 網域資源 `sc-domain:da-min.tw`（TXT 驗證），已提交 `https://da-min.tw/sitemap-index.xml` | 新頁面可用「網址審查 → 要求建立索引」 |
 | GA4 | 資源 da-min.tw（ID 492293649）、評估 ID `G-PBQPHSYQGW`；台灣時區、新台幣；事件資料保留 14 個月；加強型評估開啟；自訂維度「點擊位置」(`link_location`)；已連結 Search Console `sc-domain:da-min.tw` | `click_call`、`click_map` 需在 GA4 收到資料後（約 24 小時）到「管理 → 事件」標為重要事件；可在「即時」報表確認 |
 | Google 商家檔案 | 已驗證；網站欄位 `https://da-min.tw/`；類別、說明、服務已整理（不含 Mobil 1） | 營業時間變動、休假日要用「特殊營業時間」同步 |
+| Bing Places | 2026-11-30 從 Google 商家檔案匯入，已自動驗證，擱置發佈（ETA 7–12 天）；每週自動與 Google 同步 | 資料以 Google 商家檔案為準，改 Google 即可；同一 Google 帳號另匯入了一筆非大銘的商家 |
 | Facebook 粉專 | https://www.facebook.com/damincar | 每月休假日公告來源 |
 | 舊網站 | 原 WordPress（Bluehost）已停用 | 不要恢復舊 DNS |
 
